@@ -681,7 +681,7 @@ const TABS=[
  {id:'exp',label:'확장',ico:'exp',count:EXP.length},
  {id:'all',label:'전체',ico:'all',count:DATA.length},
  {id:'sell',label:'방출목록',ico:'sell',count:RELEASED.length},
- {id:'noplay',label:'플레이 대기중',ico:'noplay',count:0},
+ {id:'noplay',label:'플레이<br>대기중',ico:'noplay',count:0},
  {id:'diary',label:'게임 일기',ico:'diary',count:PLAYLOG.length},
  {id:'stats',label:'통계',ico:'stats',count:null},
  {id:'play',label:'놀이터',ico:'play',count:null},
@@ -814,7 +814,7 @@ function render(){
   $('#tabBadgeRow').style.display=badgeMode?'flex':'none';
   if(badgeMode){
     const t=TABS.find(x=>x.id===tab);
-    $('#tabBadge').innerHTML=ICONS[t.ico]+esc(t.label);
+    $('#tabBadge').innerHTML=ICONS[t.ico]+esc(t.label.replace(/<br>/g,' '));
   }
   if(EMPTY[tab]){
     $('#main').innerHTML=`<div class="empty"><div class="big">${ICONS[EMPTY[tab][0]]}</div><p>${EMPTY[tab][1]}</p><small>${EMPTY[tab][2]}</small></div>`;
@@ -1351,11 +1351,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2350 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2355 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2350';
+  var cur='20261222-2355';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
