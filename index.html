@@ -486,8 +486,17 @@ h1.logo-title,.tab,.random-btn,.tbtn,.seg button,.tab-badge,.subtitle,
 .top100-head .link-btn{margin-left:auto;background:none;border:none;font-weight:900;font-size:15px;
   text-decoration:underline;text-underline-offset:4px;padding:8px 2px}
 .waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
-.waffle i{aspect-ratio:1;border-radius:5px;background:#F3E3BC;border:1.5px solid rgba(59,42,32,.25);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;font-weight:800;color:rgba(59,42,32,.45)}
-.waffle i.on{background:#FFC93C;border-color:var(--ink)}
+.waffle i{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;font-style:normal;
+  background:repeating-linear-gradient(135deg,#E9DFC8 0 5px,#DED2B4 5px 10px);
+  border:1.5px solid rgba(59,42,32,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 -6px 8px rgba(59,42,32,.12)}
+.waffle i .rk{position:absolute;left:2px;top:2px;z-index:2;min-width:14px;padding:0 3px;border-radius:999px;
+  background:rgba(255,251,242,.88);border:1px solid rgba(59,42,32,.35);font-size:8.5px;line-height:13px;
+  font-weight:900;color:rgba(59,42,32,.65);text-align:center}
+.waffle i.on{border-color:var(--ink);cursor:pointer;background:#FFC93C;
+  box-shadow:1.5px 1.5px 0 rgba(59,42,32,.55)}
+.waffle i.on img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.waffle i.on .rk{background:var(--ink);border-color:var(--ink);color:#FFD94D}
+.waffle i.on:active{transform:translate(1px,1px);box-shadow:.5px .5px 0 rgba(59,42,32,.55)}
 .year-row{padding:11px 0;border-bottom:2px dashed #EFDFBE}
 .year-row:last-of-type{border-bottom:none}
 .year-lab{display:flex;justify-content:space-between;font-weight:900;font-size:14.5px;margin-bottom:7px}
@@ -1064,7 +1073,11 @@ function renderStats(){
   top100.forEach(d=>{if(!ownedRanks.has(d.rank))ownedRanks.set(d.rank,[]);ownedRanks.get(d.rank).push(d)});
   const top100Pct=ownedRanks.size;
   const waffle=Array.from({length:100},(_,i)=>{const r=i+1,gs=ownedRanks.get(r);
-    return `<i class="${gs?'on':''}" title="${r}위${gs?' · '+gs.map(g=>esc(g.title)).join(', ')+' 보유':' · 미보유'}">${r}</i>`}).join('');
+    if(!gs)return `<i title="${r}위 · 미보유"><span class="rk">${r}</span></i>`;
+    const g=gs[0];
+    return `<i class="on" data-waffle-id="${g.id}" title="${r}위 · ${gs.map(x=>esc(x.title)).join(', ')} 보유">`+
+      (g.cover?`<img src="${esc(g.cover)}" alt="${esc(g.title)} 표지" loading="lazy">`:'')+
+      `<span class="rk">${r}</span></i>`}).join('');
   /* 연도별 플레이 */
   const byYear={};
   PLAYLOG.forEach(p=>{const y=p[0].slice(0,4);(byYear[y]??={n:0,games:new Set()});byYear[y].n++;byYear[y].games.add(p[1])});
@@ -1130,7 +1143,7 @@ function renderStats(){
      <div class="top100-head"><div class="top100-pct">${top100Pct}%</div>
        <button class="link-btn" id="top100Btn">보유작 ${top100.length}종 보기</button></div>
      <div class="waffle">${waffle}</div>
-     <p class="cap">칸 하나가 BGG 순위 하나예요. 보유한 본판의 순위 칸만 노랗게 채웠어요.</p>
+     <p class="cap">스크래치 판처럼, 보유한 본판의 순위 칸만 긁어서 표지가 드러나요. 표지를 누르면 게임 상세가 열려요.</p>
    </section>
 
    <section class="stat-card">
@@ -1164,6 +1177,7 @@ function renderStats(){
   document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{
     tab=b.dataset.goto; shown=PAGE; render(); window.scrollTo({top:0,behavior:'smooth'});
   });
+  document.querySelectorAll('[data-waffle-id]').forEach(el=>el.onclick=()=>openDetail(el.dataset.waffleId));
   $('#top100Btn').onclick=()=>openListModal('BGG TOP 100 보유작',
     top100.map(d=>gameRow(d,`<span class="rk">${d.rank}</span>`,`BGG 순위 ${d.rank}위`)).join(''));
   document.querySelectorAll('[data-bin]').forEach(b=>b.onclick=()=>{
@@ -1297,11 +1311,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2245 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2255 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2245';
+  var cur='20261222-2255';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
