@@ -8,138 +8,473 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#fff8ec;--card:#fffdf7;--ink:#3b2f23;--muted:#8a7a63;--yellow:#ffc93c;--yellow2:#ffdf8e;--brown:#8a5a33;--line:#f0e2c8;--shadow:0 4px 16px rgba(120,85,30,.12)}
-body{font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:1100px;margin:0 auto;padding:0 14px 70px}
-header{padding:30px 0 14px;text-align:center;position:relative}
-.illus{font-size:52px;line-height:1}
-h1{font-size:clamp(28px,6vw,44px);font-weight:900;letter-spacing:-.02em;margin:8px 0 4px}
-.sub{color:var(--muted);font-weight:600;font-size:14px}
-.share{position:absolute;right:0;top:26px;background:var(--yellow);border:none;border-radius:999px;padding:9px 15px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);font-size:13px}
-.share:active{transform:scale(.96)}
-.searchrow{display:flex;gap:9px;margin:18px 0 12px}
-.search{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:0 16px}
-.search input{flex:1;border:none;outline:none;font-size:16px;padding:13px 0;background:none;font-family:inherit;font-weight:600;min-width:0}
-.dice{background:var(--yellow);border:none;border-radius:50%;width:50px;height:50px;font-size:24px;cursor:pointer;box-shadow:var(--shadow);flex:none}
-.dice:active{transform:rotate(20deg) scale(.94)}
-.tabs{display:flex;gap:7px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;font-family:inherit;cursor:pointer;font-size:14px;color:var(--ink)}
-.tab.on{background:var(--yellow);border-color:var(--yellow)}
-.tab .cnt{background:rgba(59,47,35,.14);border-radius:999px;padding:1px 7px;font-size:12px;margin-left:5px}
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 14px}
-.toolbar select,.tbtn{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 11px;font-weight:700;font-family:inherit;cursor:pointer;font-size:14px;color:var(--ink)}
-.tbtn.on{background:var(--yellow2);border-color:var(--yellow)}
-.resultcnt{margin-left:auto;color:var(--muted);font-weight:700;font-size:13px}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 16px}
-@media(max-width:560px){.shelf{grid-template-columns:repeat(3,1fr);gap:22px 10px}.share{position:static;margin-top:12px}}
-.card{cursor:pointer;text-align:center;position:relative;padding-bottom:14px}
-.card::after{content:'';position:absolute;left:-4px;right:-4px;bottom:0;height:12px;border-radius:3px;background:linear-gradient(#c98d54,#9c6636);box-shadow:0 5px 8px rgba(100,65,25,.35)}
-.coverbox{aspect-ratio:1/1;display:flex;align-items:flex-end;justify-content:center}
-.coverbox img{max-width:100%;max-height:100%;border-radius:7px;box-shadow:0 6px 14px rgba(80,55,20,.35);object-fit:contain}
-.tile{width:88%;aspect-ratio:3/4;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:12px;color:#fff;font-weight:900;font-size:17px;line-height:1.35;box-shadow:0 6px 14px rgba(80,55,20,.3);word-break:keep-all}
-.badge{position:absolute;top:2px;left:2px;background:var(--yellow);font-size:11px;font-weight:900;border-radius:999px;padding:3px 8px;z-index:2}
-.ctitle{font-weight:900;font-size:15px;margin-top:9px;line-height:1.3;word-break:keep-all}
-.cbase{font-size:12px;color:var(--brown);font-weight:700;margin-top:2px}
-.cmeta{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:3px}
-.list{display:flex;flex-direction:column;gap:10px}
-.row{display:flex;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:11px;cursor:pointer;align-items:center;box-shadow:var(--shadow)}
-.row img{width:64px;height:64px;object-fit:contain;border-radius:8px;flex:none;background:#fff}
-.row .tile{width:64px;height:64px;aspect-ratio:auto;font-size:12px;padding:6px;flex:none}
-.row .ctitle{margin:0;text-align:left}
-.empty{text-align:center;padding:70px 20px;color:var(--muted)}
-.empty .big{font-size:46px;margin-bottom:12px}
-.empty p{font-weight:700;font-size:16px}
-.modal-bg{position:fixed;inset:0;background:rgba(50,35,15,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FFF8EC; --ink:#3B2A20; --muted:#8A7460; --yellow:#FFD94D; --yellow2:#FFE98A;
+  --sky:#AEE3F5; --sky2:#D8F3FD; --cream:#FFF3D6; --beige:#F7EBD2;
+  --mint:#CDEEDB; --pink:#FFD9E3; --lav:#E3DCFA; --peach:#FFE3C2; --blue:#D3E9FB;
+  --shadow:4px 4px 0 var(--ink); --shadow-sm:3px 3px 0 var(--ink);
+  --bd:2px solid var(--ink);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;
+  background:var(--bg); color:var(--ink); letter-spacing:-.02em;
+  background-image:radial-gradient(#F0DCB4 1.6px, transparent 1.7px);
+  background-size:22px 22px;
+}
+button{font-family:inherit;color:var(--ink);cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 14px 60px}
+
+/* ===== 헤더 배너 ===== */
+.banner{
+  position:relative; overflow:hidden; text-align:center;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 78%,#EAF9FF 100%);
+  border-bottom:var(--bd); padding:26px 14px 30px;
+}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.95}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.cloud.c1{width:110px;height:32px;top:26px;left:4%}
+.cloud.c1::before{width:52px;height:52px;top:-26px;left:16px}
+.cloud.c1::after{width:36px;height:36px;top:-16px;right:14px}
+.cloud.c2{width:84px;height:26px;top:64px;right:6%}
+.cloud.c2::before{width:40px;height:40px;top:-20px;left:12px}
+.cloud.c2::after{width:28px;height:28px;top:-12px;right:10px}
+.cloud.c3{width:64px;height:20px;top:118px;left:12%;opacity:.8}
+.cloud.c3::before{width:30px;height:30px;top:-14px;left:10px}
+.cloud.c3::after{width:20px;height:20px;top:-9px;right:8px}
+.hill{position:absolute;bottom:-46px;width:62%;height:110px;background:#BCE8A8;border:var(--bd);border-radius:50%}
+.hill.left{left:-16%}
+.hill.right{right:-16%;background:#A5DE92}
+.head-btns{position:absolute;top:14px;right:14px;display:flex;gap:9px;z-index:5}
+.head-btn{
+  width:46px;height:46px;border-radius:50%;background:#fff;border:var(--bd);
+  box-shadow:var(--shadow-sm);font-size:19px;display:flex;align-items:center;justify-content:center;
+}
+.head-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.head-btn.lock{opacity:.75;cursor:default}
+.logo{position:relative;z-index:2;display:inline-block;background:none;border:none;padding:0}
+.logo-art{display:flex;align-items:flex-end;justify-content:center;gap:2px;margin-bottom:2px}
+.logo-art svg{width:104px;height:auto;filter:drop-shadow(3px 3px 0 rgba(59,42,32,.25))}
+.boxes{font-size:34px;line-height:1;transform:rotate(-4deg)}
+h1.logo-title{
+  font-size:clamp(30px,7.4vw,52px);font-weight:900;line-height:1.12;letter-spacing:-.03em;
+}
+h1.logo-title span{
+  display:inline-block;
+  background:linear-gradient(180deg,#FFB03A,#FF7E29 55%,#FFD94D);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.6px var(--ink);
+  filter:drop-shadow(2.5px 2.5px 0 var(--ink));
+}
+h1.logo-title span:nth-child(odd){transform:rotate(-2.4deg) translateY(1px)}
+h1.logo-title span:nth-child(even){transform:rotate(2deg)}
+h1.logo-title span.sp{width:.32em}
+.subtitle{position:relative;z-index:2;margin-top:9px;font-weight:800;font-size:14px;color:#5C4632}
+.subtitle b{background:#fff;border:var(--bd);border-radius:999px;padding:2px 10px;box-shadow:2px 2px 0 var(--ink);margin:0 2px;display:inline-block}
+.searchrow{
+  position:relative;z-index:2;display:flex;gap:10px;max-width:640px;
+  margin:20px auto 2px;align-items:stretch;
+}
+.search{
+  flex:0 0 62%;display:flex;align-items:center;gap:8px;background:#fff;
+  border:var(--bd);border-radius:999px;padding:0 16px;box-shadow:var(--shadow-sm);min-height:52px;
+}
+.search .mag{font-size:18px;flex:none}
+.search input{
+  flex:1;min-width:0;border:none;outline:none;background:none;
+  font:inherit;font-weight:700;font-size:16px;color:var(--ink);
+}
+.search input::placeholder{color:#B49B7E}
+.random-btn{
+  flex:1;background:var(--yellow);border:var(--bd);border-radius:999px;
+  box-shadow:var(--shadow-sm);font-weight:900;font-size:16px;min-height:52px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.random-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.random-btn .die{display:inline-block;font-size:21px}
+.random-btn:hover .die{animation:shake .45s}
+@keyframes shake{25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}
+.tab-badge-row{position:relative;z-index:2;display:flex;justify-content:center;margin:20px auto 2px}
+.tab-badge{
+  background:#fff;border:var(--bd);border-radius:999px;box-shadow:var(--shadow-sm);
+  font-weight:900;font-size:18px;padding:11px 30px;min-height:52px;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ===== 탭 그리드 ===== */
+.tabs{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+  padding:16px 0 14px;border-bottom:3px dashed #E3C896;margin-bottom:16px;
+}
+.tab{
+  position:relative;background:none;border:2px solid transparent;border-radius:18px;
+  padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-weight:800;font-size:13.5px;min-height:66px;justify-content:center;
+}
+.tab .ico{font-size:25px;line-height:1.15}
+.tab.on{background:var(--yellow);border-color:var(--ink);box-shadow:var(--shadow-sm)}
+.tab .cnt{
+  position:absolute;top:-7px;right:2px;background:var(--ink);color:#fff;
+  font-size:11.5px;font-weight:900;border-radius:999px;padding:2px 8px;z-index:2;
+}
+@media(max-width:420px){.tab{font-size:12px}.tab .ico{font-size:22px}}
+
+/* ===== 툴바 ===== */
+.toolbar{display:flex;gap:9px;align-items:center;margin-bottom:16px}
+.tbtn{
+  background:#fff;border:var(--bd);border-radius:999px;box-shadow:var(--shadow-sm);
+  font-weight:900;font-size:14.5px;padding:0 16px;min-height:46px;
+  display:inline-flex;align-items:center;gap:6px;flex:none;
+}
+.tbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.sortwrap{
+  flex:1;display:flex;align-items:center;background:#fff;border:var(--bd);
+  border-radius:999px;box-shadow:var(--shadow-sm);min-height:46px;overflow:hidden;min-width:0;
+}
+.sortwrap select{
+  flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;
+  font-weight:800;font-size:14.5px;color:var(--ink);padding:0 6px 0 16px;height:46px;cursor:pointer;
+}
+.dir-btn{
+  flex:none;width:46px;height:46px;border:none;border-left:2px dashed #E3C896;
+  background:var(--cream);font-size:16px;font-weight:900;
+}
+.seg{display:flex;background:#fff;border:var(--bd);border-radius:999px;box-shadow:var(--shadow-sm);overflow:hidden;flex:none}
+.seg button{border:none;background:none;font-weight:900;font-size:14px;padding:0 14px;min-height:46px}
+.seg button.on{background:var(--yellow)}
+.seg button+button{border-left:2px solid var(--ink)}
+.resultline{font-weight:800;color:var(--muted);font-size:13.5px;margin:-6px 2px 12px}
+@media(max-width:560px){
+  .toolbar{flex-wrap:wrap}
+  .sortwrap{order:3;flex-basis:100%}
+}
+
+/* ===== 선반 카드 ===== */
+.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(min-width:700px){.shelf{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1020px){.shelf{grid-template-columns:repeat(5,1fr)}}
+.card{
+  background:#fff;border:var(--bd);border-radius:20px;box-shadow:var(--shadow);
+  padding:10px 10px 13px;cursor:pointer;position:relative;
+  transition:transform .12s, box-shadow .12s;
+}
+.card:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--ink)}
+.card:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.coverpanel{
+  position:relative;border:2px solid #EAD9B8;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,#FCF3DE,#F5E7C8);
+  aspect-ratio:1/1.04;display:flex;align-items:flex-end;justify-content:center;
+  padding:12px 12px 20px;
+}
+.coverpanel img{
+  max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;
+  border:1.5px solid rgba(59,42,32,.35);box-shadow:3px 3px 0 rgba(59,42,32,.28);
+  position:relative;z-index:1;background:#fff;
+}
+.tile{
+  width:82%;aspect-ratio:3/4;border-radius:10px;border:var(--bd);
+  display:flex;align-items:center;justify-content:center;padding:12px;color:#fff;
+  font-weight:900;font-size:17px;line-height:1.35;text-align:center;word-break:keep-all;
+  box-shadow:3px 3px 0 rgba(59,42,32,.35);position:relative;z-index:1;
+}
+.shelfbar{position:absolute;left:0;right:0;bottom:0;z-index:2}
+.shelfbar::before{content:'';display:block;height:7px;background:#E3B878;border-top:2px solid #B97F43}
+.shelfbar::after{content:'';display:block;height:9px;background:#A96F35}
+.rankbadge{
+  position:absolute;top:8px;left:8px;z-index:3;background:var(--cream);
+  border:var(--bd);border-radius:999px;font-size:12px;font-weight:900;
+  padding:3px 9px;box-shadow:2px 2px 0 var(--ink);
+}
+.ctitle{
+  font-weight:900;font-size:16.5px;line-height:1.3;margin-top:11px;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;
+}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.pill{
+  font-size:11.5px;font-weight:900;border:1.8px solid var(--ink);border-radius:999px;
+  padding:2.5px 9px;line-height:1.25;
+}
+.pill.base{background:var(--mint)} .pill.exp{background:var(--pink)}
+.pill.basetitle{background:var(--blue);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmeta{font-size:13px;color:var(--muted);font-weight:800;margin-top:8px;line-height:1.5}
+
+/* ===== 리스트 뷰 ===== */
+.list{display:flex;flex-direction:column;gap:13px}
+.row{
+  display:flex;gap:14px;background:#fff;border:var(--bd);border-radius:20px;
+  box-shadow:var(--shadow-sm);padding:10px;cursor:pointer;align-items:center;
+  transition:transform .12s, box-shadow .12s;
+}
+.row:hover{transform:translate(-1px,-1px);box-shadow:4px 5px 0 var(--ink)}
+.row .coverpanel{width:92px;height:92px;flex:none;aspect-ratio:auto;padding:8px 8px 15px}
+.row .rankbadge{font-size:10.5px;padding:2px 7px;top:5px;left:5px}
+.row .tile{font-size:11px;padding:5px;width:100%}
+.row .ctitle{margin-top:0;min-height:0;font-size:17px}
+.row .info{min-width:0}
+.more-wrap{text-align:center;margin-top:22px}
+.more-btn{
+  background:var(--yellow);border:var(--bd);border-radius:999px;box-shadow:var(--shadow-sm);
+  font-weight:900;font-size:16px;padding:13px 34px;min-height:52px;
+}
+.more-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* ===== 빈 상태 ===== */
+.empty{
+  background:#fff;border:var(--bd);border-radius:24px;box-shadow:var(--shadow);
+  text-align:center;padding:56px 22px;
+}
+.empty .big{font-size:54px;margin-bottom:12px}
+.empty p{font-weight:900;font-size:18px}
+.empty small{display:block;margin-top:7px;color:var(--muted);font-weight:700;font-size:14px}
+
+/* ===== 모달 공통 ===== */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(59,42,32,.55);display:none;
+  align-items:center;justify-content:center;z-index:60;padding:16px;
+}
 .modal-bg.open{display:flex}
-.modal{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px}
-@media(min-width:640px){.modal-bg{align-items:center}.modal{border-radius:24px}}
-.mclose{float:right;background:var(--yellow2);border:none;width:36px;height:36px;border-radius:50%;font-size:17px;font-weight:900;cursor:pointer}
-.mcover{display:block;max-width:270px;max-height:320px;margin:6px auto 16px;border-radius:12px;box-shadow:0 10px 24px rgba(80,55,20,.35);object-fit:contain}
-.mtile{width:220px;aspect-ratio:3/4;margin:6px auto 16px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:24px;padding:20px;text-align:center;word-break:keep-all}
-.modal h2{font-size:25px;font-weight:900;text-align:center;word-break:keep-all}
-.eng{text-align:center;color:var(--muted);font-weight:600;font-size:13px;margin:4px 0 14px}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin:14px 0}
-.kv div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:11px;text-align:center}
-.kv b{display:block;font-size:17px}
-.kv span{font-size:12px;color:var(--muted);font-weight:700}
-.sec{margin-top:16px}
-.sec h3{font-size:15px;font-weight:900;margin-bottom:7px}
-.sec p,.sec li{font-size:14px;line-height:1.65;font-weight:600;color:#5b4c38;white-space:pre-line}
+.modal{
+  background:#FFFDF6;border:var(--bd);border-radius:26px;box-shadow:6px 6px 0 var(--ink);
+  width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:24px 22px;position:relative;
+}
+.mclose{
+  position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;
+  background:var(--yellow);border:var(--bd);box-shadow:var(--shadow-sm);
+  font-size:17px;font-weight:900;z-index:5;
+}
+.mclose:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.modal h2{font-size:24px;font-weight:900;word-break:keep-all;padding-right:48px}
+
+/* 상세 */
+.detail-cover{margin:2px auto 16px;max-width:330px;aspect-ratio:1/.92;padding:16px 16px 26px}
+.detail-cover .rankbadge{font-size:13px}
+.detail-title{text-align:center;padding-right:0!important}
+.eng{text-align:center;color:var(--muted);font-weight:700;font-size:13.5px;margin:5px 0 12px}
+.detail-badges{justify-content:center;margin-bottom:6px}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:14px 0}
+.spec div{
+  background:#fff;border:var(--bd);border-radius:16px;padding:11px 8px;text-align:center;
+  box-shadow:2.5px 2.5px 0 var(--ink);
+}
+.spec b{display:block;font-size:17px;font-weight:900}
+.spec span{font-size:12px;color:var(--muted);font-weight:800}
+.sec{margin-top:16px;background:#fff;border:var(--bd);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow-sm)}
+.sec h3{font-size:15px;font-weight:900;margin-bottom:8px}
+.sec p,.sec li{font-size:14px;line-height:1.65;font-weight:700;color:#5C4632;white-space:pre-line}
 .sec ul{padding-left:18px}
-.fgroup{margin:16px 0}
-.fgroup h3{font-size:15px;font-weight:900;margin-bottom:9px}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:800;font-family:inherit;cursor:pointer;font-size:13.5px;color:var(--ink)}
-.chip.on{background:var(--yellow);border-color:var(--yellow)}
-.primary{width:100%;background:var(--yellow);border:none;border-radius:14px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer;margin-top:10px}
-.ghost{width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:8px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
-.stat{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;text-align:center;box-shadow:var(--shadow)}
-.stat b{font-size:30px;font-weight:900;display:block}
-.stat span{color:var(--muted);font-weight:700;font-size:13px}
-.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
-.panel h3{font-weight:900;margin-bottom:13px}
-.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;font-weight:700}
-.bar .lab{width:74px;flex:none;text-align:right}
-.bar .track{flex:1;background:#f5ead2;border-radius:999px;height:17px;overflow:hidden}
-.bar .fill{height:100%;background:var(--yellow);border-radius:999px}
-.top10 li{display:flex;gap:11px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:700;list-style:none}
-.top10 img{width:42px;height:42px;object-fit:contain;border-radius:6px}
-.top10 .rk{color:var(--brown);font-weight:900;min-width:52px}
-.quiz{text-align:center}
-.quiz img{max-width:240px;max-height:280px;border-radius:12px;box-shadow:var(--shadow);margin:10px auto;display:block;object-fit:contain}
-.quiz .opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
-.opt{background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 8px;font-weight:800;font-family:inherit;cursor:pointer;font-size:14.5px;color:var(--ink);word-break:keep-all}
-.opt.right{background:#cdeeb9;border-color:#7bc95c}
-.opt.wrong{background:#ffd2c9;border-color:#f08a76}
-.score{font-weight:900;color:var(--brown)}
-.vs{display:flex;gap:12px;justify-content:center;align-items:stretch;margin-top:12px}
-.vs button{flex:1;background:#fff;border:2px solid var(--line);border-radius:16px;padding:13px 8px;cursor:pointer;font-family:inherit;color:var(--ink)}
-.vs img{width:100%;max-height:170px;object-fit:contain;border-radius:9px}
+.detail-btns{display:flex;gap:10px;margin-top:18px}
+.detail-btns a,.detail-btns button{
+  flex:1;text-align:center;text-decoration:none;color:var(--ink);
+  border:var(--bd);border-radius:999px;box-shadow:var(--shadow-sm);
+  font-weight:900;font-size:15px;padding:13px 8px;min-height:50px;
+  display:flex;align-items:center;justify-content:center;
+}
+.detail-btns a{background:var(--yellow)}
+.detail-btns button{background:#fff}
+.detail-btns a:active,.detail-btns button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* 필터 */
+.fgroup{margin:18px 0}
+.fgroup h3{font-size:15.5px;font-weight:900;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  background:#fff;border:var(--bd);border-radius:999px;padding:9px 15px;
+  font-weight:800;font-size:14px;min-height:44px;box-shadow:2px 2px 0 var(--ink);
+}
+.chip.on{background:var(--yellow)}
+.chip:active{transform:translate(1.5px,1.5px);box-shadow:.5px .5px 0 var(--ink)}
+.filter-btns{display:flex;gap:10px;margin-top:22px;position:sticky;bottom:-24px;background:#FFFDF6;padding:12px 0 2px}
+.filter-btns button{
+  flex:1;border:var(--bd);border-radius:999px;box-shadow:var(--shadow-sm);
+  font-weight:900;font-size:16px;padding:14px;min-height:54px;
+}
+.filter-btns .reset{background:#fff;flex:0 0 34%}
+.filter-btns .apply{background:var(--yellow)}
+.filter-btns button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* ===== 통계 ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+@media(min-width:700px){.stats-grid{grid-template-columns:repeat(5,1fr)}}
+.stat{
+  border:var(--bd);border-radius:20px;box-shadow:var(--shadow-sm);
+  padding:18px 10px;text-align:center;
+}
+.stat b{font-size:31px;font-weight:900;display:block;line-height:1.15}
+.stat span{color:#5C4632;font-weight:800;font-size:13px}
+.stat.s1{background:var(--yellow2)} .stat.s2{background:var(--mint)} .stat.s3{background:var(--pink)}
+.stat.s4{background:var(--lav)} .stat.s5{background:var(--peach)}
+.panel{
+  background:#fff;border:var(--bd);border-radius:22px;box-shadow:var(--shadow);
+  padding:19px;margin-bottom:16px;
+}
+.panel h3{font-weight:900;font-size:17px;margin-bottom:14px}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13.5px;font-weight:800}
+.bar .lab{width:72px;flex:none;text-align:right}
+.bar .track{flex:1;background:var(--beige);border:1.8px solid var(--ink);border-radius:999px;height:19px;overflow:hidden}
+.bar .fill{height:100%;border-radius:999px;border-right:1.8px solid var(--ink)}
+.bar .num{width:44px;flex:none}
+.top10 li{
+  display:flex;gap:12px;align-items:center;padding:8px 6px;cursor:pointer;
+  font-weight:800;list-style:none;border-bottom:2px dashed #EFDFBE;border-radius:12px;min-height:52px;
+}
+.top10 li:last-child{border-bottom:none}
+.top10 li:hover{background:var(--cream)}
+.top10 img{width:44px;height:44px;object-fit:contain;border-radius:8px;border:1.5px solid rgba(59,42,32,.35);background:#fff}
+.top10 .rk{font-weight:900;min-width:56px}
+.top10 .wt{margin-left:auto;color:var(--muted);font-size:13px;flex:none}
+
+/* ===== 놀이터 ===== */
+.game-card{
+  background:#fff;border:var(--bd);border-radius:24px;box-shadow:var(--shadow);
+  overflow:hidden;margin-bottom:18px;
+}
+.game-banner{
+  height:118px;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:52px;border-bottom:var(--bd);position:relative;
+  background-image:radial-gradient(rgba(59,42,32,.16) 2px,transparent 2.2px);
+  background-size:18px 18px;
+}
+.game-banner .mini{font-size:30px;opacity:.85}
+.game-body{padding:17px 18px 19px}
+.game-body .pill{margin-bottom:9px;display:inline-block}
+.game-body h3{font-size:20px;font-weight:900}
+.game-body p{color:#5C4632;font-weight:700;font-size:14.5px;line-height:1.55;margin:6px 0 14px}
+.start-btn{
+  background:var(--yellow);border:var(--bd);border-radius:999px;box-shadow:var(--shadow-sm);
+  font-weight:900;font-size:15.5px;padding:12px 28px;min-height:50px;
+}
+.start-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.game-area{border-top:3px dashed #E3C896;padding:18px;text-align:center}
+.score{
+  display:inline-block;background:var(--cream);border:var(--bd);border-radius:999px;
+  font-weight:900;font-size:13.5px;padding:5px 15px;box-shadow:2px 2px 0 var(--ink);
+}
+.quiz-cover{max-width:230px;max-height:270px;border-radius:12px;border:var(--bd);
+  box-shadow:var(--shadow-sm);margin:14px auto;display:block;object-fit:contain;background:#fff}
+.quiz-q{font-weight:900;font-size:16.5px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.opt{
+  background:#fff;border:var(--bd);border-radius:16px;padding:13px 8px;
+  font-weight:800;font-size:14.5px;word-break:keep-all;min-height:52px;
+  box-shadow:2.5px 2.5px 0 var(--ink);
+}
+.opt.right{background:#CDEEB9} .opt.wrong{background:#FFD2C9}
+.next-btn{
+  background:var(--yellow);border:var(--bd);border-radius:999px;box-shadow:var(--shadow-sm);
+  font-weight:900;font-size:15.5px;padding:12px 30px;min-height:50px;margin-top:16px;
+}
+.vs{display:flex;gap:12px;justify-content:center;align-items:stretch;margin-top:14px}
+.vs button{
+  flex:1;background:#fff;border:var(--bd);border-radius:18px;padding:13px 8px;
+  box-shadow:var(--shadow-sm);min-width:0;
+}
+.vs button.right{background:#CDEEB9} .vs button.wrong{background:#FFD2C9}
+.vs img{width:100%;height:150px;object-fit:contain;border-radius:9px}
 .vs b{display:block;margin-top:8px;font-size:15px;word-break:keep-all}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(80px);background:#3b2f23;color:#fff;padding:13px 20px;border-radius:999px;font-weight:800;transition:.3s;z-index:99;font-size:14px;max-width:92vw;text-align:center}
+.vs-msg{font-weight:900;margin-top:14px;line-height:1.55}
+
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(90px);
+  background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;font-weight:800;
+  transition:.3s;z-index:99;font-size:14.5px;max-width:92vw;text-align:center;
+  border:2px solid #fff;box-shadow:var(--shadow-sm);
+}
 .toast.show{transform:translateX(-50%)}
-footer{text-align:center;color:var(--muted);font-size:12px;font-weight:600;padding:26px 0 0;line-height:1.7}
+footer{text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;padding:30px 0 0;line-height:1.8}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="illus">🎲📚</div>
-  <h1>SHSH의 보드게임 책장</h1>
-  <div class="sub" id="subtitle"></div>
-  <button class="share" id="shareBtn">🔗 공유 링크 복사</button>
+
+<header class="banner">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="hill left"></div><div class="hill right"></div>
+  <div class="head-btns">
+    <button class="head-btn" id="shareBtn" title="공유 링크 복사" aria-label="공유 링크 복사">🔗</button>
+    <button class="head-btn lock" title="주인 전용" aria-label="주인 전용" disabled>🔒</button>
+  </div>
+  <button class="logo" id="logoBtn" aria-label="본판으로 가기">
+    <span class="logo-art">
+      <svg viewBox="0 0 120 104" role="img" aria-label="주사위를 든 고양이">
+        <!-- 귀 -->
+        <path d="M28 38 L22 12 L48 26 Z" fill="#FFB03A" stroke="#3B2A20" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M92 38 L98 12 L72 26 Z" fill="#FFB03A" stroke="#3B2A20" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M31 31 L28 19 L41 26 Z" fill="#FFD9E3"/>
+        <path d="M89 31 L92 19 L79 26 Z" fill="#FFD9E3"/>
+        <!-- 얼굴 -->
+        <ellipse cx="60" cy="56" rx="40" ry="34" fill="#FFC15E" stroke="#3B2A20" stroke-width="3.5"/>
+        <!-- 줄무늬 -->
+        <path d="M48 26 q2 7 0 12 M60 24 q0 7 0 12 M72 26 q-2 7 0 12" stroke="#E07B2A" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- 눈 -->
+        <circle cx="45" cy="54" r="4.4" fill="#3B2A20"/>
+        <circle cx="75" cy="54" r="4.4" fill="#3B2A20"/>
+        <circle cx="46.6" cy="52.4" r="1.5" fill="#fff"/>
+        <circle cx="76.6" cy="52.4" r="1.5" fill="#fff"/>
+        <!-- 볼 -->
+        <ellipse cx="33" cy="66" rx="7" ry="4.6" fill="#FFB3C2"/>
+        <ellipse cx="87" cy="66" rx="7" ry="4.6" fill="#FFB3C2"/>
+        <!-- 코/입 -->
+        <path d="M56 63 h8 l-4 5 z" fill="#E56B8C" stroke="#3B2A20" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M60 68 q-1 6 -8 5 M60 68 q1 6 8 5" stroke="#3B2A20" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <!-- 수염 -->
+        <path d="M14 60 h14 M16 70 l13 -3 M106 60 H92 M104 70 l-13 -3" stroke="#3B2A20" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 발 + 주사위 -->
+        <ellipse cx="38" cy="92" rx="11" ry="8" fill="#FFC15E" stroke="#3B2A20" stroke-width="3.2"/>
+        <g transform="rotate(10 84 88)">
+          <rect x="68" y="72" width="32" height="32" rx="8" fill="#fff" stroke="#3B2A20" stroke-width="3.4"/>
+          <circle cx="77" cy="81" r="3.6" fill="#E5484D"/>
+          <circle cx="91" cy="81" r="3.6" fill="#3B2A20"/>
+          <circle cx="84" cy="88" r="3.6" fill="#3B2A20"/>
+          <circle cx="77" cy="95" r="3.6" fill="#3B2A20"/>
+          <circle cx="91" cy="95" r="3.6" fill="#E5484D"/>
+        </g>
+      </svg>
+      <span class="boxes">📦🎲</span>
+    </span>
+    <h1 class="logo-title" id="logoTitle"></h1>
+  </button>
+  <div class="subtitle" id="subtitle"></div>
+  <div class="searchrow" id="searchRow">
+    <label class="search"><span class="mag">🔍</span><input id="q" type="search" placeholder="게임 이름 검색"></label>
+    <button class="random-btn" id="dice"><span class="die">🎲</span>랜덤 뽑기</button>
+  </div>
+  <div class="tab-badge-row" id="tabBadgeRow" style="display:none">
+    <div class="tab-badge" id="tabBadge"></div>
+  </div>
 </header>
-<div class="searchrow">
-  <label class="search">🔍<input id="q" type="search" placeholder="게임 이름 검색"></label>
-  <button class="dice" id="dice" title="랜덤 추천" aria-label="랜덤 추천">🎲</button>
-</div>
-<nav class="tabs" id="tabs"></nav>
-<div class="toolbar" id="toolbar">
-  <button class="tbtn" id="filterBtn">⚙️ 필터<span id="fcount"></span></button>
-  <select id="sortSel" aria-label="정렬">
-    <option value="default">기본 순서</option>
-    <option value="name">이름순</option>
-    <option value="rank">긱순위순</option>
-    <option value="weight">웨이트순</option>
-  </select>
-  <button class="tbtn" id="dirBtn" title="정렬 방향">⬆️ 오름차순</button>
-  <button class="tbtn" id="viewBtn">☰ 리스트</button>
-  <span class="resultcnt" id="resultCnt"></span>
-</div>
-<main id="main"></main>
-<footer>표지 이미지 출처: BoardGameGeek<br>SHSH의 보드게임 책장</footer>
+
+<div class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <div class="toolbar" id="toolbar">
+    <button class="tbtn" id="filterBtn">🎛️ 필터<span id="fcount"></span></button>
+    <div class="sortwrap">
+      <select id="sortSel" aria-label="정렬">
+        <option value="rank">BGG 순위순</option>
+        <option value="name">이름순</option>
+        <option value="weight">웨이트순</option>
+        <option value="default">기본 순서</option>
+      </select>
+      <button class="dir-btn" id="dirBtn" title="정렬 방향 바꾸기" aria-label="정렬 방향 바꾸기">⬆️</button>
+    </div>
+    <div class="seg" role="group" aria-label="보기 방식">
+      <button id="segShelf" class="on">📚 표지</button>
+      <button id="segList">☰ 목록</button>
+    </div>
+  </div>
+  <div class="resultline" id="resultCnt"></div>
+  <main id="main"></main>
+  <footer>표지 이미지 출처: BoardGameGeek<br>SHSH의 보드게임 책장</footer>
 </div>
 
 <div class="modal-bg" id="detailBg"><div class="modal" id="detail"></div></div>
 <div class="modal-bg" id="filterBg"><div class="modal">
-  <button class="mclose" data-close="filterBg">✕</button>
-  <h2 style="text-align:left">필터</h2>
+  <button class="mclose" data-close="filterBg" aria-label="닫기">✕</button>
+  <h2>🎛️ 필터</h2>
   <div id="filterBody"></div>
-  <button class="primary" id="filterApply">적용하기</button>
-  <button class="ghost" id="filterReset">초기화</button>
+  <div class="filter-btns">
+    <button class="reset" id="filterReset">초기화</button>
+    <button class="apply" id="filterApply">적용하기</button>
+  </div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -147,42 +482,75 @@ footer{text-align:center;color:var(--muted);font-size:12px;font-weight:600;paddi
 const DATA=[{"id": "b1", "type": "base", "title": "온마스", "eng": "On Mars", "cover": "https://cf.geekdo-images.com/Nm0Iw8NoiM9V8IsifimGBw__itemrep@2x/img/aLdX7zkTQlx_mPsMdL0iVBnSVTM=/fit-in/492x600/filters:strip_icc()/pic4357658.jpg", "rank": 58, "weight": 4.67, "best": "3", "min": 1, "max": 4, "expText": "에일리언 인베이젼\n프로모: 에일리언 인베이전 행동 토큰\n프로모: 파란색 구성물", "sleeve": "하비70 6590 스탠다드\n하비70 4670 미니유럽", "expList": ["에일리언 인베이젼"], "baseTitle": "", "bgg": 184267}, {"id": "b2", "type": "base", "title": "칸반EV", "eng": "Kanban EV", "cover": "https://cf.geekdo-images.com/L2Wn-zUqkcHgqvwvY212Ig__itemrep@2x/img/M7G77SrBNlEHQxe1mj_XmQYURMw=/fit-in/492x600/filters:strip_icc()/pic4924232.jpg", "rank": 47, "weight": 4.31, "best": "3", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 284378}, {"id": "b3", "type": "base", "title": "반지전쟁", "eng": "War of the Ring: Second Edition", "cover": "https://cf.geekdo-images.com/ImPgGag98W6gpV1KV812aA__itemrep@2x/img/aW_RKvV1YF2-YDPPoB6XS1gnNFw=/fit-in/492x600/filters:strip_icc()/pic1215633.jpg", "rank": 8, "weight": 4.23, "best": "2", "min": 2, "max": 4, "expText": "확장4종+시나리오/미니확장+확장프로모\n세력링\n디럭스 매트", "sleeve": "", "expList": ["중간계의 군주들", "중간계의 전사들", "중간계의 왕들", "중간계의 공성전", "시나리오: 원정대의 해체", "나무수염 미니 확장", "소식은 짐이 아니다 미니 확장"], "baseTitle": "", "bgg": 115746}, {"id": "b4", "type": "base", "title": "버라지", "eng": "Barrage", "cover": "https://cf.geekdo-images.com/jEPmWvvYpqkWrKOzqIHFsg__itemrep@2x/img/aS773dDJTpgmO9UxQF-emlZpBeI=/fit-in/492x600/filters:strip_icc()/pic4336469.png", "rank": 37, "weight": 4.12, "best": "4", "min": 2, "max": 4, "expText": "레이흐바터르 프로젝트\n나일강\n5번째 발전회사\n프로모: 간부타일 A, B, C", "sleeve": "", "expList": ["레이흐바터르 프로젝트", "나일강의 소동", "5인 확장", "간부 타일 프로모 A", "간부 타일 프로모 B", "간부 타일 프로모 C"], "baseTitle": "", "bgg": 251247}, {"id": "b5", "type": "base", "title": "정령섬", "eng": "Spirit Island", "cover": "https://cf.geekdo-images.com/kjCm4ZvPjIZxS-mYgSPy1g__itemrep@2x/img/-avAay86cuC29LAZVlTE84r5SSA=/fit-in/492x600/filters:strip_icc()/pic7013651.jpg", "rank": 10, "weight": 4.05, "best": "2", "min": 1, "max": 4, "expText": "가지와 발톱\n찢진 땅\n자연의 화신\n깃털과 화염\n응애섬 정령 5종\n정령 랜더마이저 카드\nAS: 규칙서 스티커, 카드 에라타", "sleeve": "하비100 6590\n하비70 4669", "expList": ["가지와 발톱", "찢긴 땅", "자연의 화신", "깃털과 화염", "호라이즌 정령 5종"], "baseTitle": "", "bgg": 162886}, {"id": "b6", "type": "base", "title": "아나크로니", "eng": "Anachrony", "cover": "https://cf.geekdo-images.com/31quLNzteInnevVRAABoow__itemrep@2x/img/ZzUm-3t9TeZKDEuIVInXkBU5uoA=/fit-in/492x600/filters:strip_icc()/pic3499707.jpg", "rank": 57, "weight": 4.01, "best": "3", "min": 1, "max": 4, "expText": "클래식\n시간의 균열\n불완전한 미래\n프로모\n엑소슈트 미니어쳐", "sleeve": "하비70 6193 유럽\n하비70 72102 아나크로니", "expList": ["클래식 확장 팩", "시간의 균열", "불완전한 미래", "프로모 팩", "엑소슈트 커맨더 팩"], "baseTitle": "", "bgg": 185343}, {"id": "b7", "type": "base", "title": "그레이트 웨스턴 트레일: 뉴질랜드", "eng": "Great Western Trail: New Zealand", "cover": "https://cf.geekdo-images.com/X4KaD6ADLW1ohOznNay7xg__itemrep@2x/img/dgiABft6NzoSlzub4FVYh3HrAg8=/fit-in/492x600/filters:strip_icc()/pic7350809.png", "rank": 73, "weight": 4, "best": "3", "min": 1, "max": 4, "expText": "", "sleeve": "터틀 5687", "expList": [], "baseTitle": "", "bgg": 380607}, {"id": "b8", "type": "base", "title": "브라스: 버밍엄", "eng": "Brass: Birmingham", "cover": "https://cf.geekdo-images.com/x3zxjr-Vw5iU4yDPg70Jgw__itemrep@2x/img/2FLfeGWkuKb1KEkjl1fO9MFsdHQ=/fit-in/492x600/filters:strip_icc()/pic3490053.jpg", "rank": 1, "weight": 3.91, "best": "3-4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 224517}, {"id": "b9", "type": "base", "title": "세티", "eng": "SETI: Search for Extraterrestrial Intelligence", "cover": "https://cf.geekdo-images.com/_BUXOVRDU9g_eRwgpR5ZZw__itemrep@2x/img/Sw7_9vvOYAmzW82BfawVy3q2Xro=/fit-in/492x600/filters:strip_icc()/pic8160466.jpg", "rank": 27, "weight": 3.81, "best": "3", "min": 1, "max": 4, "expText": "명왕성 프로모\n우주기관\n우주기관 프로모", "sleeve": "하비70 6590 스탠다드\n보드피아 우주기관 전용", "expList": ["명왕성 프로모 카드", "우주기관", "우주기관 프로모 카드"], "baseTitle": "", "bgg": 418059}, {"id": "b10", "type": "base", "title": "다윈의 여정", "eng": "Darwin's Journey", "cover": "https://cf.geekdo-images.com/-A_ABjMw4PdoAZrH-FjiiA__itemrep@2x/img/qtfok_XtQ9bjRHPnPjoyE57E-w8=/fit-in/492x600/filters:strip_icc()/pic5726930.png", "rank": 94, "weight": 3.8, "best": "3", "min": 1, "max": 4, "expText": "다윈 일꾼 확장/ 시나리오 확장/ \n팔머스 항 확장/ 불의 땅 확장", "sleeve": "하비70 6193 유럽", "expList": ["다윈 일꾼 미니 확장", "시나리오 미니 확장", "팔머스 항 미니 확장", "불의 땅 확장"], "baseTitle": "", "bgg": 322289}, {"id": "b11", "type": "base", "title": "카베르나", "eng": "Caverna: The Cave Farmers", "cover": "https://cf.geekdo-images.com/EAqbd46lFxo-7GumlO8U4w__itemrep@2x/img/UgRRkcfmBNo-Qjctpp7HVegtNUc=/fit-in/492x600/filters:strip_icc()/pic5598833.jpg", "rank": 56, "weight": 3.79, "best": "4", "min": 1, "max": 7, "expText": "잊힌종족", "sleeve": "하비100 6193 유럽", "expList": ["잊힌 종족"], "baseTitle": "", "bgg": 102794}, {"id": "b12", "type": "base", "title": "테오티우아칸", "eng": "Teotihuacan: City of Gods", "cover": "https://cf.geekdo-images.com/wW5xjgBJcFyLaEWZwrYuKA__itemrep@2x/img/2heZlfUUjZbpDBSSXubQAUDzoQs=/fit-in/492x600/filters:strip_icc()/pic4583626.jpg", "rank": 102, "weight": 3.78, "best": "4", "min": 1, "max": 4, "expText": "전고전기후기\n시틀레에 드리운 암운", "sleeve": "", "expList": ["전고전기 후기", "시틀레에 드리운 암운"], "baseTitle": "", "bgg": 229853}, {"id": "b13", "type": "base", "title": "스타워즈: 리벨리온", "eng": "Star Wars: Rebellion", "cover": "https://cf.geekdo-images.com/7SrPNGBKg9IIsP4UQpOi8g__itemrep/img/p6KKXu7b7J6METCTYTIx4tKNqAA=/fit-in/246x300/filters:strip_icc()/pic4325841.jpg", "rank": 9, "weight": 3.74, "best": "2", "min": 2, "max": 4, "expText": "제국의 부상", "sleeve": "하비70 5890\n하비70 4365", "expList": ["제국의 부상"], "baseTitle": "", "bgg": 187645}, {"id": "b14", "type": "base", "title": "그레이트 웨스턴 트레인 2판", "eng": "Great Western Trail: Second Edition", "cover": "https://cf.geekdo-images.com/gDn7AhrDlmfCLSz9ZqoNFQ__itemrep@2x/img/fvbPPkZYVJeaKvYmmFFaetPInZs=/fit-in/492x600/filters:strip_icc()/pic5988511.jpg", "rank": 27, "weight": 3.73, "best": "3", "min": 1, "max": 4, "expText": "", "sleeve": "하비70 5889 아메리카", "expList": [], "baseTitle": "", "bgg": 341169}, {"id": "b15", "type": "base", "title": "르아브르: 컴플리트 에디션", "eng": "Le Havre", "cover": "https://cf.geekdo-images.com/y7Rqd3S6J7vyVhicR1bqTQ__itemrep/img/4Ks1jgI4QIqGjDjsOPIk9fJuLIE=/fit-in/246x300/filters:strip_icc()/pic6091101.jpg", "rank": 75, "weight": 3.73, "best": "3", "min": 1, "max": 4, "expText": "거대한 마을", "sleeve": "하비 70 6193 유럽", "expList": ["거대한 마을"], "baseTitle": "", "bgg": 35677}, {"id": "b16", "type": "base", "title": "아크 노바", "eng": "Ark Nova", "cover": "https://cf.geekdo-images.com/SoU8p28Sk1s8MSvoM4N8pQ__itemrep@2x/img/Pr8zSaMINlALYjR0agud0_EFESs=/fit-in/492x600/filters:strip_icc()/pic6293412.jpg", "rank": 3, "weight": 3.71, "best": "2", "min": 1, "max": 4, "expText": "지도 프로모\n마린 월드\n지도세트 A", "sleeve": "", "expList": ["마린 월드", "동물원 지도 팩 1 (지도세트 A)"], "baseTitle": "", "bgg": 342942}, {"id": "b17", "type": "base", "title": "황혼의 투쟁", "eng": "Twilight Struggle", "cover": "https://cf.geekdo-images.com/pNCiUUphnoeWOYfsWq0kng__itemrep@2x/img/uPpRrVF4nRw5giNzJ84FyacVdac=/fit-in/492x600/filters:strip_icc()/pic3530661.jpg", "rank": 14, "weight": 3.6, "best": "2", "min": 2, "max": 2, "expText": "턴제로", "sleeve": "하비70 6590 스탠다드", "expList": ["턴 제로"], "baseTitle": "", "bgg": 12333}, {"id": "b18", "type": "base", "title": "아컴호러 카드게임", "eng": "Arkham Horror: The Card Game", "cover": "https://cf.geekdo-images.com/B5F5ulz0UivNgrI9Ky0euA__itemrep@2x/img/bI4T-6lJDGNOkRW_gkyaUeDlmmo=/fit-in/492x600/filters:strip_icc()/pic3122349.jpg", "rank": 29, "weight": 3.5, "best": "2", "min": 1, "max": 2, "expText": "광신도의 밤+돌아온\n던위치의 유산+돌아온\n카르코사로 가는 길+돌아온\n잊힌 시대+돌아온\n끝맺지 못한 의식+돌아온\n꿈을 먹는자\n인스머스의 음모\n지구의 끝자락\n멍컴호러 카드개임\n엑셀시어 호텔\n심연의 수호자\n시간을 초월한 음모\n광기의 미궁\n진홍색 열쇠\n한탕과 허탕\n헴록 베일의 축일\n수몰된 도시", "sleeve": "팝콘 화이트라벨 6188\n하비70 4365", "expList": ["돌아온 광신도의 밤", "던위치의 유산 캠페인 확장", "돌아온 던위치의 유산", "카르코사로 가는 길 캠페인 확장", "돌아온 카르코사로 가는 길", "잊힌 시대 캠페인 확장", "돌아온 잊힌 시대", "끝맺지 못한 의식 캠페인 확장", "돌아온 끝맺지 못한 의식", "꿈을 먹는 자 캠페인 확장", "인스머스의 음모 캠페인 확장", "지구의 끝자락 캠페인 확장", "멍컴 호러: 야옹라토텝의 간섭", "엑셀시어 호텔의 살인 사건", "심연의 수호자", "시간을 초월한 음모", "광기의 미궁", "진홍색 열쇠 캠페인 확장", "한탕과 허탕", "헴록 베일의 축일 캠페인 확장", "수몰된 도시 캠페인 확장"], "baseTitle": "", "bgg": 205637}, {"id": "b19", "type": "base", "title": "리바이브", "eng": "Revive", "cover": "https://cf.geekdo-images.com/V0OZ9QR0pC9G5t5i9MoZTQ__itemrep@2x/img/sZCwIiabtBEFxuv1qHVCg31A-qA=/fit-in/492x600/filters:strip_icc()/pic6950224.jpg", "rank": 92, "weight": 3.46, "best": "3", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 332772}, {"id": "b20", "type": "base", "title": "듄:임페리움 봉기", "eng": "Dune: Imperium – Uprising", "cover": "https://cf.geekdo-images.com/UVUkjMV_Q2paVUIUP30Vvw__itemrep@2x/img/R1DfoFAXuuOgg8vDr1n7_ovrscg=/fit-in/492x600/filters:strip_icc()/pic7664424.jpg", "rank": 11, "weight": 3.41, "best": "4", "min": 1, "max": 6, "expText": "프로모: 아라키스 반란\n듄:임페리움 혈통\n프로모: 무자비한 리더십\n듄:임페리움 모략", "sleeve": "하비70 6590 스탠다드\n하비70 4569 카탄", "expList": ["아라키스 반란 프로모 카드", "혈통", "무자비한 리더십 프로모 카드", "모략"], "baseTitle": "", "bgg": 397598}, {"id": "b21", "type": "base", "title": "바르셀로나", "eng": "Barcelona", "cover": "https://cf.geekdo-images.com/clBx1kfB-8OpO86B2-vsgg__itemrep@2x/img/NAGgDGkKXyKRWZM411YBIJYhIl4=/fit-in/492x600/filters:strip_icc()/pic7442376.jpg", "rank": 648, "weight": 3.36, "best": "3", "min": 1, "max": 4, "expText": "그라시아 거리", "sleeve": "", "expList": ["그라시아 거리"], "baseTitle": "", "bgg": 383607}, {"id": "b22", "type": "base", "title": "위대한 로렌초: 마스터 에디션", "eng": "Lorenzo il Magnifico", "cover": "https://cf.geekdo-images.com/mEP17E6-KPX7oXgigks-Ww__itemrep/img/IalafwdSO9KoA1OjPJigc8VqxgU=/fit-in/246x300/filters:strip_icc()/pic6167555.jpg", "rank": 131, "weight": 3.3, "best": "3-4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 338476}, {"id": "b23", "type": "base", "title": "태양너머로", "eng": "Beyond the Sun", "cover": "https://cf.geekdo-images.com/BfEHqHQAvZLbRX7y7e9TWg__itemrep@2x/img/gtZNF8zlBaDHCLEdOtlPnYeZifM=/fit-in/492x600/filters:strip_icc()/pic5617866.jpg", "rank": 109, "weight": 3.15, "best": "3", "min": 2, "max": 4, "expText": "새 여명의 지도자", "sleeve": "하비70 5889 아메리카\n하비70 65102 푸들택시", "expList": ["새 여명의 지도자들"], "baseTitle": "", "bgg": 317985}, {"id": "b24", "type": "base", "title": "반지의 제왕: 원정대의 운명", "eng": "The Lord of the Rings: Fate of the Fellowship", "cover": "https://cf.geekdo-images.com/scw36iBIad7l-rGzxPGcGg__itemrep@2x/img/xvVUhJo2v3KZx0RqrG5_TFd8ZZc=/fit-in/492x600/filters:strip_icc()/pic8662670.png", "rank": 44, "weight": 3.11, "best": "3", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 436217}, {"id": "b25", "type": "base", "title": "오를레앙", "eng": "Orléans", "cover": "https://cf.geekdo-images.com/nagl1li6kYt9elV9jbfVQw__itemrep@2x/img/t5DpU8DNHPh5ZgdFfM9kF5gHJls=/fit-in/492x600/filters:strip_icc()/pic6228507.jpg", "rank": 34, "weight": 3.03, "best": "4", "min": 2, "max": 4, "expText": "교역과 음모\n침략\n긱업빗\n오거나이저", "sleeve": "", "expList": ["교역과 음모", "침략"], "baseTitle": "", "bgg": 164928}, {"id": "b26", "type": "base", "title": "백로성", "eng": "The White Castle", "cover": "https://cf.geekdo-images.com/qXT1U-nFh9PE8ujfdmI7dA__itemrep@2x/img/l5v97elMDRiO-94ghjwGLjal9zQ=/fit-in/492x600/filters:strip_icc()/pic7754663.jpg", "rank": 84, "weight": 3.03, "best": "3", "min": 1, "max": 4, "expText": "말차", "sleeve": "", "expList": ["말차"], "baseTitle": "", "bgg": 371942}, {"id": "b27", "type": "base", "title": "콩코르디아", "eng": "Concordia", "cover": "https://cf.geekdo-images.com/CzwSm8i7tkLz6cBnrILZBg__itemrep@2x/img/sJH1s7kSr1kU35nkAXoBhGTTZ0A=/fit-in/492x600/filters:strip_icc()/pic3453267.jpg", "rank": 26, "weight": 2.99, "best": "4", "min": 2, "max": 5, "expText": "소금\n어시장", "sleeve": "하비70 6193 유럽", "expList": ["소금 (살사)", "발레아리카/키프로스 (어시장 포함)"], "baseTitle": "", "bgg": 124361}, {"id": "b28", "type": "base", "title": "서부탐험대", "eng": "Corps of Discovery: A Game Set in the World of Manifest Destiny", "cover": "https://cf.geekdo-images.com/GbluwCXXLn2Y3MtRykBdbg__itemrep@2x/img/-U27m8cDP1d8sLcHcfkAS2yDlYc=/fit-in/492x600/filters:strip_icc()/pic7884208.jpg", "rank": 3211, "weight": 2.94, "best": "1", "min": 1, "max": 4, "expText": "", "sleeve": "하비70 6590 스탠다드\n작은카드 하비70 4770 문명의시대", "expList": [], "baseTitle": "", "bgg": 396895}, {"id": "b29", "type": "base", "title": "버건디의 성SE", "eng": "The Castles of Burgundy", "cover": "https://cf.geekdo-images.com/JUrmY8GgFPQlENiPT7BGZw__itemrep@2x/img/PcFZTIjsqp6hXhsde51pZFnqPAo=/fit-in/492x600/filters:strip_icc()/pic6884563.jpg", "rank": 16, "weight": 2.91, "best": "2", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 363622}, {"id": "b30", "type": "base", "title": "아르낙의 잊혀진 유적", "eng": "Lost Ruins of Arnak", "cover": "https://cf.geekdo-images.com/6GqH14TJJhza86BX5HCLEQ__itemrep@2x/img/hX4PzEbU71mE4VPlo3l-mLFC2W0=/fit-in/492x600/filters:strip_icc()/pic5674958.jpg", "rank": 28, "weight": 2.9, "best": "3", "min": 1, "max": 4, "expText": "탐험 대장\n사라진 탐험대", "sleeve": "보드피아하드 6388 다신안써", "expList": ["탐험 대장", "사라진 탐험대"], "baseTitle": "", "bgg": 312484}, {"id": "b31", "type": "base", "title": "엔데버:심해", "eng": "Endeavor: Deep Sea", "cover": "https://cf.geekdo-images.com/wIbevITv9W79ELP8rEZoKA__itemrep@2x/img/P37UZGkdxUihbzkwUh4ZoZbUxlA=/fit-in/492x600/filters:strip_icc()/pic6996584.jpg", "rank": 140, "weight": 2.9, "best": "3", "min": 1, "max": 4, "expText": "미지의 바다\n디럭스 업그레이드팩", "sleeve": "하비70 6590 스탠다드\n하비70 4569 카탄", "expList": ["미지의 바다", "디럭스 업그레이드 팩"], "baseTitle": "", "bgg": 367966}, {"id": "b32", "type": "base", "title": "비티컬처 에센셜 에디션", "eng": "Viticulture Essential Edition", "cover": "https://cf.geekdo-images.com/l_PRU2lVlX9seScRFcvFlA__itemrep@2x/img/gPos818EGcUvPtS7wQbcgWD5vIY=/fit-in/492x600/filters:strip_icc()/pic6500949.jpg", "rank": 41, "weight": 2.89, "best": "3-4", "min": 1, "max": 6, "expText": "투스카니\n무어 비지터스\n비티컬처 월드\n라인밸리", "sleeve": "", "expList": ["투스카니 에센셜 에디션", "무어 비지터스", "비티컬처 월드 협동 확장", "라인밸리 방문"], "baseTitle": "", "bgg": 183394}, {"id": "b33", "type": "base", "title": "에이언즈 엔드 레거시", "eng": "Aeon's End: Legacy", "cover": "https://cf.geekdo-images.com/quoCefZvHWeaf31_8HvFSA__itemrep@2x/img/8Cg3JUtKVj0g0xO6AU7fWcGUeWU=/fit-in/492x600/filters:strip_icc()/pic3979852.jpg", "rank": 242, "weight": 2.83, "best": "2", "min": 1, "max": 4, "expText": "묻혀버린 비밀", "sleeve": "하비70 6590", "expList": ["묻혀 버린 비밀"], "baseTitle": "", "bgg": 241451}, {"id": "b34", "type": "base", "title": "블랙프라이데이", "eng": "Black Friday", "cover": "https://cf.geekdo-images.com/Up38sFNKQRCPUhJtRPXVyQ__itemrep@2x/img/SlQdyKgIaoS8wj_KDD7pau4SF-U=/fit-in/492x600/filters:strip_icc()/pic1188054.jpg", "rank": 3598, "weight": 2.83, "best": "4", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 39242}, {"id": "b35", "type": "base", "title": "에이언즈 엔드", "eng": "Aeon's End", "cover": "https://cf.geekdo-images.com/d50LceHj6LIafa4S_qIsCg__itemrep@2x/img/-Kfc5R_8LnqN6ihv5_4rHcmIiIU=/fit-in/492x600/filters:strip_icc()/pic3189350.jpg", "rank": 96, "weight": 2.8, "best": "2", "min": 1, "max": 4, "expText": "영원한 전쟁", "sleeve": "", "expList": ["영원한 전쟁"], "baseTitle": "", "bgg": 191189}, {"id": "b36", "type": "base", "title": "언던티드: 영국 본토 항공전", "eng": "Undaunted: Battle of Britain", "cover": "https://cf.geekdo-images.com/A8nvS7yfe3wwUqPL9Ea7JA__itemrep@2x/img/ReRwErXrJsilh21vB7aD4hK5Jo8=/fit-in/492x600/filters:strip_icc()/pic6972929.jpg", "rank": 2017, "weight": 2.8, "best": "2", "min": 2, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 366495}, {"id": "b37", "type": "base", "title": "팬데믹:이베리아", "eng": "Iberia", "cover": "https://cf.geekdo-images.com/yAhmRtAw66-IOg4C22m9bA__itemrep@2x/img/1jFrBP-XeZCPTW1cbCZgwRNrcL4=/fit-in/492x600/filters:strip_icc()/pic6834208.jpg", "rank": 150, "weight": 2.6, "best": "3-4", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 198928}, {"id": "b38", "type": "base", "title": "크로놀로직 쿠스코 1450", "eng": "Kronologic: Cuzco 1450", "cover": "https://cf.geekdo-images.com/0GirCf3O4zKBOzAIncZa8g__itemrep@2x/img/Dr7MMNLoXysJMQsSlQoqK2hsDnM=/fit-in/492x600/filters:strip_icc()/pic8587448.png", "rank": 7478, "weight": 2.6, "best": "1-2", "min": 1, "max": 3, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 406619}, {"id": "b39", "type": "base", "title": "티켓투라이드 레거시", "eng": "Ticket to Ride Legacy: Legends of the West", "cover": "https://cf.geekdo-images.com/2H0pJddVJA3r6btqRNLG1g__itemrep@2x/img/KMSgaJg2IApbq_JpCqRhRWba5rM=/fit-in/492x600/filters:strip_icc()/pic7541330.png", "rank": 56, "weight": 2.56, "best": "4", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 390092}, {"id": "b40", "type": "base", "title": "언더다크의 폭군들", "eng": "Tyrants of the Underdark", "cover": "https://cf.geekdo-images.com/F58jczp5xk9CYFimrytXaw__itemrep@2x/img/mAyEOhjzwFPtmjposofHXOVVMj0=/fit-in/492x600/filters:strip_icc()/pic2801874.jpg", "rank": 164, "weight": 2.56, "best": "4", "min": 2, "max": 4, "expText": "", "sleeve": "하비70 6691", "expList": [], "baseTitle": "", "bgg": 189932}, {"id": "b41", "type": "base", "title": "윙스팬", "eng": "Wingspan", "cover": "https://cf.geekdo-images.com/yLZJCVLlIx4c7eJEWUNJ7w__itemrep@2x/img/veohwKEtFpERbDq7xGMggHqLKX8=/fit-in/492x600/filters:strip_icc()/pic4458123.jpg", "rank": 33, "weight": 2.45, "best": "3", "min": 1, "max": 5, "expText": "유럽\n오세아니아\n아시아\n아메리카", "sleeve": "하비70 5989 윙스팬\n하비70 4669 비티컬처", "expList": ["유럽 확장", "오세아니아 확장", "아시아", "아메리카 확장"], "baseTitle": "", "bgg": 266192}, {"id": "b42", "type": "base", "title": "행성X를 찾아서", "eng": "The Search for Planet X", "cover": "https://cf.geekdo-images.com/NItjtztEUAKOpaTWZddu9A__itemrep@2x/img/7oi5XRLpf7AMj8SgYuFmsgdBqoQ=/fit-in/492x600/filters:strip_icc()/pic5744928.jpg", "rank": 110, "weight": 2.44, "best": "2-3", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 279537}, {"id": "b43", "type": "base", "title": "플립타운", "eng": "Fliptown", "cover": "https://cf.geekdo-images.com/b5qTsbcNmKJz-rTs6dVi6w__itemrep@2x/img/pIoZKDh5HSSe-6e63L19GAZ2PkI=/fit-in/492x600/filters:strip_icc()/pic6766541.jpg", "rank": 1102, "weight": 2.41, "best": "1", "min": 1, "max": 4, "expText": "변두리 미니확장\n(AS 스티커, 카드)\n뉴프론티어\n전문가 미니확장", "sleeve": "하비70 6590", "expList": ["변두리 미니 확장", "뉴 프론티어", "전문가 미니 확장"], "baseTitle": "", "bgg": 352418}, {"id": "b44", "type": "base", "title": "하모니즈", "eng": "Harmonies", "cover": "https://cf.geekdo-images.com/A_XP2_VN3ugyqPhezowB_w__itemrep@2x/img/eRw-ai-NVnY8tRnRrM-IGbHgW4M=/fit-in/492x600/filters:strip_icc()/pic8026369.png", "rank": 80, "weight": 2.4, "best": "2-3", "min": 1, "max": 4, "expText": "", "sleeve": "T10 70120", "expList": [], "baseTitle": "", "bgg": 414317}, {"id": "b45", "type": "base", "title": "컴파일", "eng": "Compile: Main 1", "cover": "https://cf.geekdo-images.com/KMSUmBs9elKj4qBMxGVFgw__itemrep@2x/img/CCZ-zo-BaGwYpE8vgVQhb1RRYHg=/fit-in/492x600/filters:strip_icc()/pic8778267.png", "rank": 589, "weight": 2.39, "best": "2", "min": 2, "max": 2, "expText": "메인1\n옥스1\n메인2\n옥스2", "sleeve": "", "expList": ["메인 1", "옥스 1", "메인 2", "옥스 2"], "baseTitle": "", "bgg": 406652}, {"id": "b46", "type": "base", "title": "티츄", "eng": "Tichu", "cover": "https://cf.geekdo-images.com/gz8_8iYP2SSGVAxpp7CwLg__itemrep@2x/img/CEs0iDgpr59ArupeFpyZ_VXuBSQ=/fit-in/492x600/filters:strip_icc()/pic5854968.png", "rank": 241, "weight": 2.34, "best": "4", "min": 4, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 215}, {"id": "b47", "type": "base", "title": "태양신 라", "eng": "Ra", "cover": "https://cf.geekdo-images.com/k7lG683LBZdvFyS-FH-MpA__itemrep@2x/img/ArLt2kG9m_gLL8HrpQ0g0Ao4uvk=/fit-in/492x600/filters:strip_icc()/pic6746812.png", "rank": 114, "weight": 2.31, "best": "3-4", "min": 2, "max": 5, "expText": "트레이더스", "sleeve": "", "expList": ["트레이더스"], "baseTitle": "", "bgg": 12}, {"id": "b48", "type": "base", "title": "워체스트", "eng": "War Chest", "cover": "https://cf.geekdo-images.com/BryJNSSDbCohXeaJPx3tpw__itemrep@2x/img/Eqw2Oys_WRYnADIwT8aBoYR0cX8=/fit-in/492x600/filters:strip_icc()/pic4232048.png", "rank": 181, "weight": 2.3, "best": "2", "min": 2, "max": 4, "expText": "노빌리티\n시즈\n나이트폴\n토너먼트키트", "sleeve": "하비 70 6590", "expList": ["노빌리티", "시즈", "나이트폴", "토너먼트 키트"], "baseTitle": "", "bgg": 249259}, {"id": "b49", "type": "base", "title": "리빙포레스트", "eng": "Living Forest", "cover": "https://cf.geekdo-images.com/fPhdfZX9UTLr4-SVgK0zoQ__itemrep@2x/img/kiV6QoOhk-ae2Nv28OTpWQywbUg=/fit-in/492x600/filters:strip_icc()/pic5899025.jpg", "rank": 775, "weight": 2.22, "best": "3", "min": 2, "max": 4, "expText": "숲의 정령", "sleeve": "", "expList": ["숲의 정령 (코다마)"], "baseTitle": "", "bgg": 328479}, {"id": "b50", "type": "base", "title": "포레스트 셔플", "eng": "Forest Shuffle", "cover": "https://cf.geekdo-images.com/08bC8NviSTNc4Zvur4pueA__itemrep@2x/img/bfBHWEE4iEFwIlKUQbkut4izu4M=/fit-in/492x600/filters:strip_icc()/pic7578350.jpg", "rank": 173, "weight": 2.2, "best": "2", "min": 2, "max": 4, "expText": "숲의 변두리\n알파인\n탐험", "sleeve": "", "expList": ["숲의 변두리", "알파인", "탐험"], "baseTitle": "", "bgg": 391163}, {"id": "b51", "type": "base", "title": "히트: 질주의 열기", "eng": "Heat: Pedal to the Metal", "cover": "https://cf.geekdo-images.com/-vOrd4bOspibyohYExLqWg__itemrep@2x/img/S1Vm6B8-yVTbjq6pOf091HNeKMg=/fit-in/492x600/filters:strip_icc()/pic6940449.png", "rank": 42, "weight": 2.18, "best": "5-6", "min": 1, "max": 6, "expText": "컴포업\n폭우를 뚫고\n터널비전\n록키로드\n레전드", "sleeve": "하비 70 5889 아메리카\n터틀 5687", "expList": ["폭우를 뚫고", "터널 비전", "록키 로드", "레전드"], "baseTitle": "", "bgg": 366013}, {"id": "b52", "type": "base", "title": "크로놀로직 파리 1920", "eng": "Kronologic: Paris 1920", "cover": "https://cf.geekdo-images.com/BTLIJvNhaROMzo6cqP0aNw__itemrep@2x/img/EVPPXU5nUfcA6WIkJazHWwLOggI=/fit-in/492x600/filters:strip_icc()/pic7963849.png", "rank": 2073, "weight": 2.16, "best": "2-3", "min": 1, "max": 4, "expText": "확장: 시나리오 4, 5", "sleeve": "", "expList": ["시나리오 4: 오페라의 공황", "시나리오 5: 저주받은 연인들"], "baseTitle": "", "bgg": 402111}, {"id": "b53", "type": "base", "title": "루미큐브 트위스트", "eng": "Rummikub Twist", "cover": "https://cf.geekdo-images.com/jzhXRU3pYfzmmZAFw7oM7A__itemrep@2x/img/K6wh6FyvcER5qPey-RFhp5mL3FQ=/fit-in/492x600/filters:strip_icc()/pic3810997.jpg", "rank": 6929, "weight": 2.13, "best": "3-4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 237792}, {"id": "b54", "type": "base", "title": "타이니 타운", "eng": "Tiny Towns", "cover": "https://cf.geekdo-images.com/aE1EoOzr530gQin8bj8QDA__itemrep@2x/img/3mUXQjTkzPaYTYFpI5yjUZbc7V0=/fit-in/492x600/filters:strip_icc()/pic4460401.jpg", "rank": 531, "weight": 2.06, "best": "3", "min": 1, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 265736}, {"id": "b55", "type": "base", "title": "스타워즈 덱빌딩게임", "eng": "Star Wars: The Deckbuilding Game", "cover": "https://cf.geekdo-images.com/U6scsOGrPtVym4nCLaYjyw__itemrep@2x/img/CAeRu_nFGt1W9biEuwpXzJba0fA=/fit-in/492x600/filters:strip_icc()/pic7387735.png", "rank": 217, "weight": 2.05, "best": "2", "min": 2, "max": 3, "expText": "클론워즈\n만달로리안세력팩\n반란군&제국군 증원", "sleeve": "블랙라벨 63.588fit", "expList": ["클론 워즈 에디션", "만달로리안 세력 팩", "반란군 & 제국군 증원 확장"], "baseTitle": "", "bgg": 374173}, {"id": "b56", "type": "base", "title": "딥씨크루", "eng": "The Crew: Mission Deep Sea", "cover": "https://cf.geekdo-images.com/VuBqZ1sMaDAVVHF_OEJP4g__itemrep@2x/img/UWb0vhCXqH3MPIp3F7oHtcinDys=/fit-in/492x600/filters:strip_icc()/pic5988903.jpg", "rank": 39, "weight": 2.04, "best": "4", "min": 2, "max": 5, "expText": "", "sleeve": "T10  4568 96장, 5687 45장", "expList": [], "baseTitle": "", "bgg": 324856}, {"id": "b57", "type": "base", "title": "클래시오브덱스", "eng": "Clash of Decks: Starter Kit", "cover": "https://cf.geekdo-images.com/UVTPVAE3v_Czlo0zx0zHDA__itemrep@2x/img/4hBTwLmJDbZVN7cIonZkCOP9qdg=/fit-in/492x600/filters:strip_icc()/pic6549741.jpg", "rank": 5586, "weight": 2, "best": "2", "min": 1, "max": 2, "expText": "", "sleeve": "하비70 5889", "expList": [], "baseTitle": "", "bgg": 334307}, {"id": "b58", "type": "base", "title": "트리올렛", "eng": "Triolet", "cover": "https://cf.geekdo-images.com/YduVenrgNe31iWiIsoOy3w__itemrep@2x/img/_x33jX8l_vQx1SzWpifB_s_e_cA=/fit-in/492x600/filters:strip_icc()/pic6838222.jpg", "rank": 21266, "weight": 2, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 13103}, {"id": "b59", "type": "base", "title": "넘버 체인", "eng": "Number Chain", "cover": "https://cf.geekdo-images.com/iOPVQSG1PfzY_rr5Jmc_cA__itemrep@2x/img/WWqqdOdkpQPFFlKY-nr8QB6y_8k=/fit-in/492x600/filters:strip_icc()/pic8923072.jpg", "rank": 21697, "weight": 2, "best": "3", "min": 2, "max": 4, "expText": "", "sleeve": "T10 6388", "expList": [], "baseTitle": "", "bgg": 421921}, {"id": "b60", "type": "base", "title": "해녀", "eng": "Haenyeo: Sea Divers of Jeju", "cover": "https://cf.geekdo-images.com/siUEgwQgNvxyg2sDpc1PlA__itemrep@2x/img/PQb6wL981779zFYAhW3QjrPfpLE=/fit-in/492x600/filters:strip_icc()/pic9531187.jpg", "rank": 18497, "weight": 2, "best": "4", "min": 2, "max": 5, "expText": "미니확장", "sleeve": "화이트라벨 4568", "expList": ["미니 확장"], "baseTitle": "", "bgg": 468868}, {"id": "b61", "type": "base", "title": "내셔널 이코노미", "eng": "National Economy", "cover": "https://cf.geekdo-images.com/NikzcaKjdwxBNqV9CfWGTw__itemrep/img/0CJjKWvBlvUg_uR6dan8BlH2KaU=/fit-in/246x300/filters:strip_icc()/pic9475268.jpg", "rank": 6755, "weight": 2, "best": "3", "min": 1, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 449831}, {"id": "b62", "type": "base", "title": "17다이스벳", "eng": "17 Dice Bets", "cover": "https://cf.geekdo-images.com/i69vnofmhqBi4uI8T_5ZJQ__itemrep@2x/img/bvEQjr72cpWcH1Mw8W2ihQ-wlWQ=/fit-in/492x600/filters:strip_icc()/pic9296762.png", "rank": null, "weight": 2, "best": "4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 460404}, {"id": "b63", "type": "base", "title": "봄버스터즈", "eng": "Bomb Busters", "cover": "https://cf.geekdo-images.com/HpGXIlt5i6T-0jbiQRReOg__itemrep@2x/img/A8_IHx1vZ0zRJVoFoKVorxp9IW0=/fit-in/492x600/filters:strip_icc()/pic8303080.png", "rank": 339, "weight": 1.99, "best": "4", "min": 2, "max": 5, "expText": "", "sleeve": "하비70 6590", "expList": [], "baseTitle": "", "bgg": 413246}, {"id": "b64", "type": "base", "title": "티켓투라이드:유럽", "eng": "Ticket to Ride: Europe", "cover": "https://cf.geekdo-images.com/EQJZDO1Jq8KL-HxmWLwL-Q__itemrep@2x/img/ToRwgLtATqigq9Wp31CBYFao6WU=/fit-in/492x600/filters:strip_icc()/pic9580918.jpg", "rank": 171, "weight": 1.93, "best": "4", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 14996}, {"id": "b65", "type": "base", "title": "사그라다", "eng": "Sagrada", "cover": "https://cf.geekdo-images.com/77OxPP4ckbOgK9sPg-6KDw__itemrep@2x/img/otQ7UkZheNnEiG2S8vqKM7p66hE=/fit-in/492x600/filters:strip_icc()/pic9374520.png", "rank": 213, "weight": 1.92, "best": "2", "min": 1, "max": 6, "expText": "5~6인 확장 수난의 파사드 탄생의 파사드", "sleeve": "", "expList": ["5~6인 확장", "위대한 파사드: 수난", "위대한 파사드: 탄생 (삶)"], "baseTitle": "", "bgg": 199561}, {"id": "b66", "type": "base", "title": "윙스팬 포켓", "eng": "Wingspan Pocket", "cover": "https://cf.geekdo-images.com/AfkejqlRG__xwd8qPDVh0A__itemrep@2x/img/ZXIx6JyMGhO_3wvjnw4Hub_MQO4=/fit-in/492x600/filters:strip_icc()/pic9667472.jpg", "rank": 822, "weight": 1.91, "best": "3", "min": 1, "max": 4, "expText": "", "sleeve": "터틀 5787 4367", "expList": [], "baseTitle": "", "bgg": 473508}, {"id": "b67", "type": "base", "title": "영리한 여우", "eng": "That's Pretty Clever!", "cover": "https://cf.geekdo-images.com/u1EZSUC5n8k4g4OFPkn3ow__itemrep@2x/img/bzdb5VmENNx4IspduKOAbrAQlZo=/fit-in/492x600/filters:strip_icc()/pic8014078.jpg", "rank": 195, "weight": 1.88, "best": "2", "min": 1, "max": 4, "expText": "영리한 여우 시트2\n두배로 영리한 여우\n클레버큐브드\n클레버포에버", "sleeve": "", "expList": ["영리한 여우 챌린지 I (시트 2)", "두 배로 영리한 여우", "클레버 큐브드", "클레버 포에버"], "baseTitle": "", "bgg": 244522}, {"id": "b68", "type": "base", "title": "피쉬앤트릭", "eng": "Fishing", "cover": "https://cf.geekdo-images.com/LjqYcVKq6YrQ0rJ4H4Lusg__itemrep@2x/img/hDBMZSUaYrHdyMLR7J7kWEpq6_A=/fit-in/492x600/filters:strip_icc()/pic8149442.png", "rank": 1557, "weight": 1.88, "best": "4", "min": 3, "max": 5, "expText": "", "sleeve": "하비70 5889", "expList": [], "baseTitle": "", "bgg": 419195}, {"id": "b69", "type": "base", "title": "보틀임프 미니", "eng": "The Bottle Imp", "cover": "https://cf.geekdo-images.com/_8ZkzNmVVQDrmJT8es4MBQ__itemrep@2x/img/tLdo2P7WeRl18vQcPRFyheMUbzA=/fit-in/492x600/filters:strip_icc()/pic3715687.jpg", "rank": 1837, "weight": 1.87, "best": "3", "min": 3, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 619}, {"id": "b70", "type": "base", "title": "프리세이지", "eng": "Présages", "cover": "https://cf.geekdo-images.com/WU7pL8cFTYx7iDVU_UtOzw__itemrep@2x/img/AHP449x4xPnBAV7vI6I10p9SuLI=/fit-in/492x600/filters:strip_icc()/pic9504349.png", "rank": 5265, "weight": 1.82, "best": "6", "min": 4, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 428787}, {"id": "b71", "type": "base", "title": "월링 위치크래프트", "eng": "Whirling Witchcraft", "cover": "https://cf.geekdo-images.com/Vghbon6jnyUg6oPQju7DyQ__itemrep@2x/img/qbod4HJA3LqzsOCiUrP6P3tAsr0=/fit-in/492x600/filters:strip_icc()/pic6088814.jpg", "rank": 2005, "weight": 1.81, "best": "3", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 335275}, {"id": "b72", "type": "base", "title": "페어리링", "eng": "Fairy Ring", "cover": "https://cf.geekdo-images.com/qwfP7PsSKG0CuhFrN97j6w__itemrep@2x/img/UNAMpGnp8l-GJ6ja6nlyksu1BvM=/fit-in/492x600/filters:strip_icc()/pic8179818.png", "rank": 2703, "weight": 1.79, "best": "3-4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 419074}, {"id": "b73", "type": "base", "title": "이스탄불 주사위게임", "eng": "Istanbul: The Dice Game", "cover": "https://cf.geekdo-images.com/1Plr8IRp0aXsfWOslhAgZQ__itemrep@2x/img/w_fJaOLhmMXvF6Fj1UtQG1_lOeI=/fit-in/492x600/filters:strip_icc()/pic4017301.jpg", "rank": 1101, "weight": 1.79, "best": "2", "min": 3, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 235488}, {"id": "b74", "type": "base", "title": "테이크타임", "eng": "Take Time", "cover": "https://cf.geekdo-images.com/h6Bg4PZkapMB-fYfugoBrw__itemrep@2x/img/d2pyYutbreJxjrimlEaqR55LRgU=/fit-in/492x600/filters:strip_icc()/pic8751380.png", "rank": 611, "weight": 1.77, "best": "3-4", "min": 2, "max": 4, "expText": "", "sleeve": "하비70 6590스탠다드", "expList": [], "baseTitle": "", "bgg": 440540}, {"id": "b75", "type": "base", "title": "커피러시", "eng": "Coffee Rush", "cover": "https://cf.geekdo-images.com/LdK5ItPPwIHKUITxh3vqxA__itemrep@2x/img/QqAIm9UFLNJXbf3L50-3kWnNpRU=/fit-in/492x600/filters:strip_icc()/pic7275386.jpg", "rank": 1633, "weight": 1.75, "best": "3", "min": 2, "max": 4, "expText": "케이크 타임", "sleeve": "하비70 4670 미니유럽", "expList": ["케이크 타임 (한 조각의 케이크)"], "baseTitle": "", "bgg": 377061}, {"id": "b76", "type": "base", "title": "빅투", "eng": "Big Two", "cover": "https://cf.geekdo-images.com/-uZpY09SkwiYfY9KpVcOpg__itemrep/img/pldw5pkcRd5Hn-NB3bNvn6IOkGs=/fit-in/246x300/filters:strip_icc()/pic8249166.png", "rank": 7073, "weight": 1.73, "best": "4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 13597}, {"id": "b77", "type": "base", "title": "오미우바우", "eng": "Five Three Five", "cover": "https://cf.geekdo-images.com/OyT_2pRVNs4w15kQaeHPqw__itemrep@2x/img/MvDYo9foZL_OIAqToCev3nmQvYE=/fit-in/492x600/filters:strip_icc()/pic6822638.png", "rank": 4009, "weight": 1.71, "best": "2, 4", "min": 2, "max": 6, "expText": "", "sleeve": "T10 5687 89장", "expList": [], "baseTitle": "", "bgg": 311031}, {"id": "b78", "type": "base", "title": "레드7", "eng": "Red7", "cover": "https://cf.geekdo-images.com/7zH6Kt5ebWEixjDGmHweNA__itemrep/img/icEGhh-mOuq4HxHEmDBKWMeGBLc=/fit-in/246x300/filters:strip_icc()/pic2247258.png", "rank": 916, "weight": 1.7, "best": "4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 161417}, {"id": "b79", "type": "base", "title": "스컬킹", "eng": "Skull King", "cover": "https://cf.geekdo-images.com/1qvA21HdRaPYwrn4tGDNaQ__itemrep@2x/img/u282aOGplMokEqS8ID7MuYwjnNs=/fit-in/492x600/filters:strip_icc()/pic8689185.jpg", "rank": 300, "weight": 1.69, "best": "5", "min": 2, "max": 8, "expText": "전설 확장", "sleeve": "", "expList": ["전설 확장 팩"], "baseTitle": "", "bgg": 150145}, {"id": "b80", "type": "base", "title": "보난자 25주년", "eng": "Bohnanza", "cover": "https://cf.geekdo-images.com/TCWH1FOU7PWnv66_gzrR2A__itemrep@2x/img/dGColBzV8uC4N_eKu1pohL4YBOI=/fit-in/492x600/filters:strip_icc()/pic8621122.jpg", "rank": 535, "weight": 1.67, "best": "4-5", "min": 2, "max": 7, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 351605}, {"id": "b81", "type": "base", "title": "우봉고 3D", "eng": "Ubongo 3D", "cover": "https://cf.geekdo-images.com/WDzyiNLC4jxbxVLvovGp8w__itemrep@2x/img/59RFs7SgaEL58lsOY3LNqm91BAI=/fit-in/492x600/filters:strip_icc()/pic6220818.jpg", "rank": 1953, "weight": 1.67, "best": "1, 4", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 46396}, {"id": "b82", "type": "base", "title": "통통", "eng": "Tonton", "cover": "https://cf.geekdo-images.com/ChHG1ea6gmXdtSqZICwfag__itemrep@2x/img/RgdlwrEz-4Ln5ieYf4gC1Fngvf4=/fit-in/492x600/filters:strip_icc()/pic4307446.png", "rank": 13185, "weight": 1.67, "best": "3, 5", "min": 3, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 260704}, {"id": "b83", "type": "base", "title": "참새작", "eng": "Suzume-Jong", "cover": "https://cf.geekdo-images.com/64XnEhoewbAiSxNCXgII9w__itemrep/img/woRYDCGcx76PXHbpvMc0ItLJ4i4=/fit-in/246x300/filters:strip_icc()/pic4591244.jpg", "rank": 8105, "weight": 1.67, "best": "3", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 268665}, {"id": "b84", "type": "base", "title": "베런파크", "eng": "Bärenpark", "cover": "https://cf.geekdo-images.com/9JC16l1EMwmJkpbjaUBkpw__itemrep@2x/img/Mx-eJtFNlR5nuC1rm_XCFMnb204=/fit-in/492x600/filters:strip_icc()/pic3486218.jpg", "rank": 400, "weight": 1.66, "best": "2", "min": 2, "max": 4, "expText": "The Bad News Bear", "sleeve": "", "expList": ["나쁜 소식의 곰들"], "baseTitle": "", "bgg": 219513}, {"id": "b85", "type": "base", "title": "리버플로우", "eng": "Wodny szlak", "cover": "https://cf.geekdo-images.com/iEQ2T_Ipv3vx2aN3O9JzIQ__itemrep@2x/img/6OmHQ5QpvyJUVOLwrovTD3C0ckA=/fit-in/492x600/filters:strip_icc()/pic4572645.jpg", "rank": 2405, "weight": 1.6, "best": "4", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 271693}, {"id": "b86", "type": "base", "title": "갱스터", "eng": "The Gang", "cover": "https://cf.geekdo-images.com/ydwU0FMlRVa6wt8tOu1tgg__itemrep@2x/img/5AcktNDYWfEXow8X0W15hMi8D7o=/fit-in/492x600/filters:strip_icc()/pic7962719.jpg", "rank": 649, "weight": 1.59, "best": "5", "min": 4, "max": 6, "expText": "", "sleeve": "하비70 6590 스탠다드", "expList": [], "baseTitle": "", "bgg": 411567}, {"id": "b87", "type": "base", "title": "쿼클", "eng": "Qwirkle", "cover": "https://cf.geekdo-images.com/k7zHj8j_a6uUAtXUt5Fvuw__itemrep@2x/img/mbKpr3pmVc6cXJ9S1em53Kd1wKA=/fit-in/492x600/filters:strip_icc()/pic309353.jpg", "rank": 1079, "weight": 1.58, "best": "4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 25669}, {"id": "b88", "type": "base", "title": "쿼클 큐브", "eng": "Qwirkle Cubes", "cover": "https://cf.geekdo-images.com/jT7wqrkcXFRmMnB7A1tHww__itemrep@2x/img/02MKrbhWnNPZnEoXhxZwYk_kP2g=/fit-in/492x600/filters:strip_icc()/pic1346599.jpg", "rank": 3885, "weight": 1.58, "best": "2-3", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 39813}, {"id": "b89", "type": "base", "title": "온다", "eng": "ONDA", "cover": "https://cf.geekdo-images.com/Bf5dkTbOlpXz9LI3E6cHrQ__itemrep/img/LojwVGDVNNUQZf25N3burvFoEcU=/fit-in/246x300/filters:strip_icc()/pic8931630.png", "rank": 14730, "weight": 1.5, "best": "4", "min": 2, "max": 5, "expText": "", "sleeve": "보드엠 5889", "expList": [], "baseTitle": "", "bgg": 416952}, {"id": "b90", "type": "base", "title": "스카우트", "eng": "Scout", "cover": "https://cf.geekdo-images.com/cf0xxkevbwTGF3VUZymKjg__itemrep@2x/img/JomVCns_IU5hlP6teQ-J5JkxSYQ=/fit-in/492x600/filters:strip_icc()/pic6398727.png", "rank": 101, "weight": 1.38, "best": "4", "min": 3, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 291453}, {"id": "b91", "type": "base", "title": "코드네임 듀엣", "eng": "Codenames: Duet", "cover": "https://cf.geekdo-images.com/VG31TvBpKngZ8ztV-N4Dcg__itemrep@2x/img/gH053_0BOdX8ts2eOc9gtczzEJo=/fit-in/492x600/filters:strip_icc()/pic8911183.png", "rank": 261, "weight": 1.35, "best": "2", "min": 2, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 224037}, {"id": "b92", "type": "base", "title": "레벨8", "eng": "Level Up", "cover": "https://cf.geekdo-images.com/R2NoeYTADnaI3Vtk1cGYbw__itemrep@2x/img/uxFE_J332OOEi8m8k9MrckliL_o=/fit-in/492x600/filters:strip_icc()/pic6618567.jpg", "rank": 12712, "weight": 1.33, "best": "4-5", "min": 3, "max": 6, "expText": "", "sleeve": "T7/T10 5991 110장", "expList": [], "baseTitle": "", "bgg": 36599}, {"id": "b93", "type": "base", "title": "위대한 달무티", "eng": "The Great Dalmuti", "cover": "https://cf.geekdo-images.com/LVCXyZpkL6rPsouhWV3noA__itemrep@2x/img/shGjUhsgU-b9g3yo2iV54FwSkrE=/fit-in/492x600/filters:strip_icc()/pic711236.jpg", "rank": 1741, "weight": 1.29, "best": "6-7", "min": 5, "max": 8, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 929}, {"id": "b94", "type": "base", "title": "페이퍼 사파리", "eng": "Paper Safari", "cover": "https://cf.geekdo-images.com/2YmSOUDOpnVqkuUppZruRA__itemrep@2x/img/374uY6MyEBZHCaXdUrR5q73Pn7s=/fit-in/492x600/filters:strip_icc()/pic4498044.jpg", "rank": 5326, "weight": 1.29, "best": "4", "min": 3, "max": 5, "expText": "프로모팩", "sleeve": "팝콘 전용 슬리브", "expList": [], "baseTitle": "", "bgg": 39534}, {"id": "b95", "type": "base", "title": "알았다오", "eng": "Got Five!", "cover": "https://cf.geekdo-images.com/3mxe3Ur8M3sUxBSp1X5G5w__itemrep@2x/img/y78o9Q7r0LFxg4Co22efugsrqzE=/fit-in/492x600/filters:strip_icc()/pic9492414.png", "rank": 3046, "weight": 1.29, "best": "2", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 453526}, {"id": "b96", "type": "base", "title": "코드네임", "eng": "Codenames", "cover": "https://cf.geekdo-images.com/nC6ifPCDnAItwoKSKXVrnw__itemrep@2x/img/aunQPNKfQbrb3ok4ayEhC4osqkc=/fit-in/492x600/filters:strip_icc()/pic8907965.jpg", "rank": 155, "weight": 1.28, "best": "6, 8", "min": 2, "max": 8, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 178900}, {"id": "b97", "type": "base", "title": "토네이도 스플래시", "eng": "Tornado Splash", "cover": "https://cf.geekdo-images.com/s9iFJ2eDYT_10TIDBHmTkw__itemrep@2x/img/HXdAzC_LJ5WbfX9SgS5cT145aj8=/fit-in/492x600/filters:strip_icc()/pic8835448.png", "rank": 5670, "weight": 1.27, "best": "4-5", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 444648}, {"id": "b98", "type": "base", "title": "아티초크", "eng": "Abandon All Artichokes", "cover": "https://cf.geekdo-images.com/qwFz_zhMjIxRjgAIx__8WQ__itemrep@2x/img/oydKKxrrCSTq0lLVVo5BEBTYat8=/fit-in/492x600/filters:strip_icc()/pic5335069.png", "rank": 1929, "weight": 1.26, "best": "4", "min": 2, "max": 4, "expText": "", "sleeve": "화이트라벨 5687", "expList": [], "baseTitle": "", "bgg": 302260}, {"id": "b99", "type": "base", "title": "페루도", "eng": "Liar's Dice", "cover": "https://cf.geekdo-images.com/wX4cTWNjTG7XiGHGgSpiiw__itemrep@2x/img/jqv6Ta_SNfKqP7v_ZBym4gROf7o=/fit-in/492x600/filters:strip_icc()/pic8630033.png", "rank": 870, "weight": 1.25, "best": "5-6", "min": 2, "max": 10, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 45}, {"id": "b100", "type": "base", "title": "더 게임", "eng": "The Game", "cover": "https://cf.geekdo-images.com/g4pn1ieUKfIhERl5Ym6joQ__itemrep@2x/img/yTl5sdBkhgUTpAewWd2_wwKiYSo=/fit-in/492x600/filters:strip_icc()/pic4203279.png", "rank": 1286, "weight": 1.24, "best": "3", "min": 1, "max": 5, "expText": "", "sleeve": "블랙라벨 5992", "expList": [], "baseTitle": "", "bgg": 173090}, {"id": "b101", "type": "base", "title": "다섯개의 탑", "eng": "5 Towers", "cover": "https://cf.geekdo-images.com/LSvZr6UroXeY5w_6JA1czw__itemrep@2x/img/ibwoVib87U_sjkdQiCbV4eQcRZQ=/fit-in/492x600/filters:strip_icc()/pic7734900.png", "rank": 2392, "weight": 1.22, "best": "4", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 400205}, {"id": "b102", "type": "base", "title": "블루 샌드 씨사이드", "eng": "Seaside", "cover": "https://cf.geekdo-images.com/kRGRCtnIof68GRLRy4A9Xw__itemrep@2x/img/B6K8nnwnd77BEEeBXDp11L_alMk=/fit-in/492x600/filters:strip_icc()/pic7990519.jpg", "rank": 2764, "weight": 1.21, "best": "2", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 406660}, {"id": "b103", "type": "base", "title": "요기", "eng": "Yogi", "cover": "https://cf.geekdo-images.com/DUPJ6uq3__6ySwJ5yVHYXw__itemrep@2x/img/rfp30V3US8A3x3OuFLn-6oda-Y4=/fit-in/492x600/filters:strip_icc()/pic6472590.png", "rank": 6532, "weight": 1.21, "best": "5-8", "min": 3, "max": 10, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 224271}, {"id": "b104", "type": "base", "title": "실버앤골드", "eng": "Silver & Gold", "cover": "https://cf.geekdo-images.com/a6DA19Zb8GLJ3wxyamCiJw__itemrep@2x/img/hjQDH1cog2IdCFLLheMTvhjDG_M=/fit-in/492x600/filters:strip_icc()/pic6974604.jpg", "rank": 774, "weight": 1.21, "best": "3-4", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 270673}, {"id": "b105", "type": "base", "title": "젝스님트", "eng": "Take 5", "cover": "https://cf.geekdo-images.com/WuOY1XAIJQ-RGAmT_apW_w__itemrep@2x/img/MagVLJdRd5y1TuSb0CN0ycKHU60=/fit-in/492x600/filters:strip_icc()/pic8632998.jpg", "rank": 671, "weight": 1.2, "best": "5-6", "min": 2, "max": 10, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 432}, {"id": "b106", "type": "base", "title": "라스베가스", "eng": "Las Vegas", "cover": "https://cf.geekdo-images.com/aQJ0HRKx2mobP0g3FCeR_Q__itemrep@2x/img/9jed8PbaZus3Ba5UWVkqv2zp6bI=/fit-in/492x600/filters:strip_icc()/pic1261796.jpg", "rank": 612, "weight": 1.18, "best": "4-6", "min": 2, "max": 8, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 117959}, {"id": "b107", "type": "base", "title": "서퍼사우르스 맥스", "eng": "Surfosaurus MAX", "cover": "https://cf.geekdo-images.com/_oIGFfPMAa0gHWNy7kJp7g__itemrep@2x/img/2VEnF61D5heDph7lkMzNPS76yjo=/fit-in/492x600/filters:strip_icc()/pic7618281.jpg", "rank": 3399, "weight": 1.18, "best": "3", "min": 2, "max": 6, "expText": "", "sleeve": "T10 5888", "expList": [], "baseTitle": "", "bgg": 394887}, {"id": "b108", "type": "base", "title": "꼬치의 달인", "eng": "Kushi Express", "cover": "https://cf.geekdo-images.com/2UT-LailJv7so2C1bYGHdQ__itemrep@2x/img/SMTUg7jpvUNg0EAQF3feAwnWMEg=/fit-in/492x600/filters:strip_icc()/pic4627057.png", "rank": 9861, "weight": 1.17, "best": "4", "min": 2, "max": 4, "expText": "그랜드마스터", "sleeve": "", "expList": ["그랜드마스터"], "baseTitle": "", "bgg": 264797}, {"id": "b109", "type": "base", "title": "펭귄 파티", "eng": "Penguin Party", "cover": "https://cf.geekdo-images.com/9vU5xTgzZzv0eClFA7Aqjw__itemrep@2x/img/nJmxfBRw57Hm85Q_QQtj6jxSGj4=/fit-in/492x600/filters:strip_icc()/pic7976026.png", "rank": 3125, "weight": 1.14, "best": "3-4", "min": 2, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 56933}, {"id": "b110", "type": "base", "title": "크라클 오라클", "eng": "Krakel Orakel", "cover": "https://cf.geekdo-images.com/iSXZ4NR52el43WXTTnUgOA__itemrep/img/pptj_3D36NKC_GgFpKI3YI1-NcM=/fit-in/246x300/filters:strip_icc()/pic9435212.png", "rank": 2986, "weight": 1.1, "best": "4-6", "min": 2, "max": 8, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 419639}, {"id": "b111", "type": "base", "title": "피에스타", "eng": "Fiesta de los Muertos", "cover": "https://cf.geekdo-images.com/cbcG9UP9T430LZqV3aVVEg__itemrep@2x/img/w1hhhJq_OIeFtusDVo9V_vNVgdU=/fit-in/492x600/filters:strip_icc()/pic4868417.png", "rank": 2543, "weight": 1.09, "best": "6-8", "min": 4, "max": 8, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 285253}, {"id": "b112", "type": "base", "title": "색감과직감", "eng": "Hues and Cues", "cover": "https://cf.geekdo-images.com/jdR8WW75HkaoHGMTCIx9lA__itemrep@2x/img/T7HPxeqQKsCJzNrb5gxNA-mDD2I=/fit-in/492x600/filters:strip_icc()/pic5390676.jpg", "rank": 2420, "weight": 1.06, "best": "6,8", "min": 3, "max": 10, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 302520}, {"id": "b113", "type": "base", "title": "트리오", "eng": "Trio", "cover": "https://cf.geekdo-images.com/d9F0ZDqcN3J7J92WckyraQ__itemrep@2x/img/CtQURwrJhsJzATLyqTRSLc5n5mU=/fit-in/492x600/filters:strip_icc()/pic7605785.jpg", "rank": 569, "weight": 1.04, "best": "4", "min": 3, "max": 6, "expText": "", "sleeve": "하비70 67102 7원더", "expList": [], "baseTitle": "", "bgg": 352515}, {"id": "b114", "type": "base", "title": "플립 7", "eng": "Flip 7", "cover": "https://cf.geekdo-images.com/YrQxEB9Ef0kQorRApzG5vQ__itemrep@2x/img/L_9BNzwp1B3BMbwbFhO5OGCAm5Y=/fit-in/492x600/filters:strip_icc()/pic8780246.jpg", "rank": 611, "weight": 1.04, "best": "5-6", "min": 3, "max": 9, "expText": "", "sleeve": "하비70 5889 아메리카", "expList": [], "baseTitle": "", "bgg": 420087}, {"id": "b115", "type": "base", "title": "클러스터", "eng": "Kluster", "cover": "https://cf.geekdo-images.com/emWxjnD9LSb6NSkX2h2p0w__itemrep@2x/img/4QOW-vzCjaWViE7tpH5GjsaB04o=/fit-in/492x600/filters:strip_icc()/pic9151948.jpg", "rank": 2316, "weight": 1.02, "best": "3", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 277458}, {"id": "b116", "type": "base", "title": "타코백고트치즈피자", "eng": "Taco Cat Goat Cheese Pizza", "cover": "https://cf.geekdo-images.com/GHrnr-Khb0LvBU_QkrC_qA__itemrep/img/cWh2D89fj4HLBkLT71g7JYWiM1s=/fit-in/246x300/filters:strip_icc()/pic7192024.png", "rank": 5959, "weight": 1, "best": "6", "min": 2, "max": 8, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 253664}, {"id": "b117", "type": "base", "title": "모죠", "eng": "Mojo", "cover": "https://cf.geekdo-images.com/P09Y3OzQtzR2MgriO0Z6eg__itemrep@2x/img/2-rmZxIkpiaVwQ0GJP2rBiEw8e4=/fit-in/492x600/filters:strip_icc()/pic7632035.jpg", "rank": 11084, "weight": 1, "best": "2", "min": 2, "max": 4, "expText": "", "sleeve": "하비70 6590", "expList": [], "baseTitle": "", "bgg": 395846}, {"id": "b118", "type": "base", "title": "오마이삭스", "eng": "Oh My Socks!", "cover": "https://cf.geekdo-images.com/jS7C0rUNTn86dluKcabLpg__itemrep@2x/img/jD7idYgt9ny7m-gZdgUOXNXfKLE=/fit-in/492x600/filters:strip_icc()/pic9338426.jpg", "rank": 7612, "weight": 1, "best": "3-4", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 448756}, {"id": "b119", "type": "base", "title": "화이트러너", "eng": "Howaito Ranna: White Runner", "cover": "https://cf.geekdo-images.com/8LS9JDBVaSsXvzxvvSsLvA__itemrep@2x/img/lkvYx7CduVhEUoJXU8zulkBN8cM=/fit-in/492x600/filters:strip_icc()/pic9297171.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "", "bgg": 448204}, {"id": "e1", "type": "exp", "title": "에일리언 인베이젼", "eng": "On Mars: Alien Invasion", "cover": "https://cf.geekdo-images.com/qzT7-GxSbW-200AwLIoXWw__itemrep@2x/img/nHyqBIHtCMXFe6JBbtrayNqGgug=/fit-in/492x600/filters:strip_icc()/pic5993103.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "온마스", "bgg": 278241}, {"id": "e4", "type": "exp", "title": "중간계의 군주들", "eng": "War of the Ring: Lords of Middle-earth", "cover": "https://cf.geekdo-images.com/zt2LzaUrs-jETOzumDuXjw__itemrep@2x/img/lUzZ6u5krVNaY_uHW_CJE_3JEoU=/fit-in/492x600/filters:strip_icc()/pic1450880.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "반지전쟁", "bgg": 122328}, {"id": "e5", "type": "exp", "title": "중간계의 전사들", "eng": "War of the Ring: Warriors of Middle-earth", "cover": "https://cf.geekdo-images.com/zpXaTFnJU3sd4kORoZt4pg__itemrep@2x/img/e8XQ3J_8NUh4j2BrI6aU8zgRg80=/fit-in/492x600/filters:strip_icc()/pic2587374.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "반지전쟁", "bgg": 179404}, {"id": "e6", "type": "exp", "title": "중간계의 왕들", "eng": "War of the Ring: Kings of Middle-earth", "cover": "https://cf.geekdo-images.com/ONUPQnU7WKtJ8KOj_jM1zA__itemrep@2x/img/7O72sq8YEEnxYpZY1GzIXrnIth8=/fit-in/492x600/filters:strip_icc()/pic5182864.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "반지전쟁", "bgg": 299490}, {"id": "e7", "type": "exp", "title": "중간계의 공성전", "eng": "War of the Ring: Sieges of Middle-earth", "cover": "https://cf.geekdo-images.com/n9EkQnxwhSjr9YAH_Gej8w__itemrep@2x/img/_Gw6ETv1whsmHg1zQKd1PqtDE_A=/fit-in/492x600/filters:strip_icc()/pic9360118.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "반지전쟁", "bgg": 463030}, {"id": "e8", "type": "exp", "title": "시나리오: 원정대의 해체", "eng": "War of the Ring: Scenario – The Breaking of the Fellowship", "cover": "https://cf.geekdo-images.com/VDqGJaVf-CyCfhB3KpTqKQ__itemrep@2x/img/sCkkAfQqe233L2GcgpP__DhtotA=/fit-in/492x600/filters:strip_icc()/pic2841161.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "반지전쟁", "bgg": 188886}, {"id": "e9", "type": "exp", "title": "나무수염 미니 확장", "eng": "War of the Ring: Lords of Middle-earth – Treebeard Mini-Expansion", "cover": "https://cf.geekdo-images.com/aK4hHmnvGVHdkJ0OHrWHnA__itemrep@2x/img/kHgHOmGooqimjdTaxMkzstTiAqg=/fit-in/492x600/filters:strip_icc()/pic1854618.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "반지전쟁", "bgg": 132430}, {"id": "e10", "type": "exp", "title": "소식은 짐이 아니다 미니 확장", "eng": "War of the Ring: Warriors of Middle-earth – Tidings Not Burdens Mini-Expansion", "cover": "https://cf.geekdo-images.com/6Fkw5B1eV8zwT7WmRS9bxg__itemrep@2x/img/TF0JrQXqAtAoAN5k3oFFleG30Gs=/fit-in/492x600/filters:strip_icc()/pic3218179.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "반지전쟁", "bgg": 210039}, {"id": "e13", "type": "exp", "title": "레이흐바터르 프로젝트", "eng": "Barrage: The Leeghwater Project", "cover": "https://cf.geekdo-images.com/vZK-j15O2qbWRSOi6vKWsw__itemrep@2x/img/VitzSCaSqOlSHjO9bOVMCXIq030=/fit-in/492x600/filters:strip_icc()/pic4377351.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "버라지", "bgg": 263711}, {"id": "e14", "type": "exp", "title": "나일강의 소동", "eng": "Barrage: The Nile Affair Expansion", "cover": "https://cf.geekdo-images.com/Ys-XMi8rqcMchYxJtDp9Nw__itemrep/img/9gLRPsSxMuxVBSD-uuUeD5LSswE=/fit-in/246x300/filters:strip_icc()/pic6954928.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "버라지", "bgg": 366469}, {"id": "e15", "type": "exp", "title": "5인 확장", "eng": "Barrage: 5th Player Expansion", "cover": "https://cf.geekdo-images.com/tSAVQDXctg2Vp_lt9KN1Wg__itemrep@2x/img/M6d2Jn05PBkP2JbDGkDJCRi3vm4=/fit-in/492x600/filters:strip_icc()/pic6773567.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "버라지", "bgg": 304453}, {"id": "e16", "type": "exp", "title": "간부 타일 프로모 A", "eng": "Barrage: Executive Officer Promo A", "cover": "https://cf.geekdo-images.com/vETBM5WNd79y-eavqnn_Wg__itemrep@2x/img/6RVcQk9lB9Tk-Oy0E7ah2l5c57o=/fit-in/492x600/filters:strip_icc()/pic5633703.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "버라지", "bgg": 318010}, {"id": "e17", "type": "exp", "title": "간부 타일 프로모 B", "eng": "Barrage: Executive Officer Promo B", "cover": "https://cf.geekdo-images.com/ZkVCNZgE0vH2cEjRc2OwQw__itemrep@2x/img/C-lMNItDqKH4GxTu8kFAcUEyeYk=/fit-in/492x600/filters:strip_icc()/pic7240921.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "버라지", "bgg": 304458}, {"id": "e18", "type": "exp", "title": "간부 타일 프로모 C", "eng": "Barrage: Executive Officer Promo C", "cover": "https://cf.geekdo-images.com/2xFl2F6BiwHxSaJGwTtzSQ__itemrep@2x/img/HwmcPCn6GbOT2b8pFpTLbVAEZLA=/fit-in/492x600/filters:strip_icc()/pic6364740.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "버라지", "bgg": 346071}, {"id": "e19", "type": "exp", "title": "가지와 발톱", "eng": "Spirit Island: Branch & Claw", "cover": "https://cf.geekdo-images.com/l1k4gxERlIuhCNIn3TPU_g__itemrep@2x/img/yrps30fAWwjeXC_ajXb5xuM1ylc=/fit-in/492x600/filters:strip_icc()/pic7010668.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "정령섬", "bgg": 193065}, {"id": "e20", "type": "exp", "title": "찢긴 땅", "eng": "Spirit Island: Jagged Earth", "cover": "https://cf.geekdo-images.com/zpJWXV6NH8layu6mp4tPKQ__itemrep@2x/img/6UWuCHEh9-v675WZ_siITB7tpxs=/fit-in/492x600/filters:strip_icc()/pic7825275.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "정령섬", "bgg": 262722}, {"id": "e21", "type": "exp", "title": "자연의 화신", "eng": "Spirit Island: Nature Incarnate", "cover": "https://cf.geekdo-images.com/hE1lnC_WJ4TFDkmjpucUbQ__itemrep@2x/img/NrS3_gFeZdGvgh93rH42vaz0a6E=/fit-in/492x600/filters:strip_icc()/pic8114391.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "정령섬", "bgg": 365137}, {"id": "e22", "type": "exp", "title": "깃털과 화염", "eng": "Spirit Island: Feather & Flame", "cover": "https://cf.geekdo-images.com/pj16t5oYcSnd4UK1HVbKwQ__itemrep@2x/img/5Uyb9sfF3o1k-VjSQOGc1QytVxE=/fit-in/492x600/filters:strip_icc()/pic7126074.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "정령섬", "bgg": 356510}, {"id": "e23", "type": "exp", "title": "호라이즌 정령 5종", "eng": "Horizons of Spirit Island", "cover": "https://cf.geekdo-images.com/jQ9g8pqZZuchIX_Pv3bHRQ__itemrep@2x/img/kXmFxUarCN6iNl1Rsmm3pipObqc=/fit-in/492x600/filters:strip_icc()/pic6972881.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "정령섬", "bgg": 367498}, {"id": "e26", "type": "exp", "title": "클래식 확장 팩", "eng": "Anachrony: Classic Expansion Pack", "cover": "https://cf.geekdo-images.com/PjQyDz57vGMNIWTxwkjvJA__itemrep@2x/img/3Z2967DQ8_bGgET-mxCJtwSsBgw=/fit-in/492x600/filters:strip_icc()/pic5265464.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아나크로니", "bgg": 297528}, {"id": "e27", "type": "exp", "title": "시간의 균열", "eng": "Anachrony: Fractures of Time", "cover": "https://cf.geekdo-images.com/coeTqbybidQJlx8Xwp_tHA__itemrep@2x/img/BGHfYbr2YFM5iOBC30HSYynZhT8=/fit-in/492x600/filters:strip_icc()/pic4924713.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아나크로니", "bgg": 272077}, {"id": "e28", "type": "exp", "title": "불완전한 미래", "eng": "Anachrony: Future Imperfect", "cover": "https://cf.geekdo-images.com/fWFHboJFuJf0SR4245KOrA__itemrep@2x/img/r44F_9w5QN0mGdXKHax2-6PFbTo=/fit-in/492x600/filters:strip_icc()/pic4924712.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아나크로니", "bgg": 286574}, {"id": "e29", "type": "exp", "title": "프로모 팩", "eng": "Anachrony: Promo Pack", "cover": "https://cf.geekdo-images.com/MdSvbNrV389E3djBmfdt6Q__itemrep@2x/img/N2YkZSHF3pNyGvTLLg8WTzaYGyQ=/fit-in/492x600/filters:strip_icc()/pic5981222.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아나크로니", "bgg": 328395}, {"id": "e30", "type": "exp", "title": "엑소슈트 커맨더 팩", "eng": "Anachrony: Exosuit Commander Pack", "cover": "https://cf.geekdo-images.com/CrNx1duGgUljGsztx2zJ-A__itemrep@2x/img/LBZ-jYSaStSu_0H1f_VRL4K3dDw=/fit-in/492x600/filters:strip_icc()/pic3376058.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아나크로니", "bgg": 218791}, {"id": "e31", "type": "exp", "title": "명왕성 프로모 카드", "eng": "SETI: Search for Extraterrestrial Intelligence – Pluto Promo Card", "cover": "https://cf.geekdo-images.com/euyc0xp54KtsC0CtptJm_Q__itemrep@2x/img/Umt8bd5ITYHvsNpPBk0qTqFYTSY=/fit-in/492x600/filters:strip_icc()/pic8461755.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "세티", "bgg": 430027}, {"id": "e32", "type": "exp", "title": "우주기관", "eng": "SETI: Space Agencies", "cover": "https://cf.geekdo-images.com/JMLgq_A4OE_dX423FeFcPA__itemrep@2x/img/xtrOfooJ5iyEA1PBWPbidJ0f5Cc=/fit-in/492x600/filters:strip_icc()/pic8857305.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "세티", "bgg": 445048}, {"id": "e33", "type": "exp", "title": "우주기관 프로모 카드", "eng": "SETI: Space Agencies – Space Agencies Promo Card", "cover": "https://cf.geekdo-images.com/zAUrrbw7BQfy7iIvF7bFbA__itemrep@2x/img/C5llt4nigSeEbztPwjcx_vGjeu4=/fit-in/492x600/filters:strip_icc()/pic9077553.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "세티", "bgg": 453310}, {"id": "e34", "type": "exp", "title": "다윈 일꾼 미니 확장", "eng": "Darwin's Journey: Darwin Worker Mini-Expansion", "cover": "https://cf.geekdo-images.com/hIit4GMWD0NEoiz9BDXnMg__itemrep@2x/img/o-zEdXPMbAHnl1AL7D8XRkFtzFA=/fit-in/492x600/filters:strip_icc()/pic7704032.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "다윈의 여정", "bgg": 332712}, {"id": "e35", "type": "exp", "title": "시나리오 미니 확장", "eng": "Darwin's Journey: Scenarios Mini-Expansion", "cover": "https://cf.geekdo-images.com/JtDEP15xKtAD2sYZgFdC-A__itemrep@2x/img/MRoyrXjA0BMUg11iVgGTqqalw0k=/fit-in/492x600/filters:strip_icc()/pic7704036.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "다윈의 여정", "bgg": 394005}, {"id": "e36", "type": "exp", "title": "팔머스 항 미니 확장", "eng": "Darwin's Journey: Falmouth Port Mini-Expansion", "cover": "https://cf.geekdo-images.com/0yfJXdHUkTbfUP5m7plNdA__itemrep@2x/img/9I7-phSaCFQfO4MuEldjByiZvVI=/fit-in/492x600/filters:strip_icc()/pic7704031.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "다윈의 여정", "bgg": 337115}, {"id": "e37", "type": "exp", "title": "불의 땅 확장", "eng": "Darwin's Journey: Fireland Expansion", "cover": "https://cf.geekdo-images.com/9XeS-P2Ju413DNo5TGkjOQ__itemrep@2x/img/QeuFOGVnGulLwML5XvlQGCdtXDg=/fit-in/492x600/filters:strip_icc()/pic6924771.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "다윈의 여정", "bgg": 365448}, {"id": "e38", "type": "exp", "title": "잊힌 종족", "eng": "Caverna: The Forgotten Folk", "cover": "https://cf.geekdo-images.com/cxdDVUhmWFwbSDFzzDL4-Q__itemrep@2x/img/TXLSqhs8SRg-uc6b2JiaKre8G1E=/fit-in/492x600/filters:strip_icc()/pic4268584.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 7, "expText": "", "sleeve": "", "expList": [], "baseTitle": "카베르나", "bgg": 245932}, {"id": "e39", "type": "exp", "title": "전고전기 후기", "eng": "Teotihuacan: Late Preclassic Period", "cover": "https://cf.geekdo-images.com/nBSSAe5Ih9LWXY8EOR5itw__itemrep@2x/img/E7hOnSgbBWKuLCAO-koaFP27CoY=/fit-in/492x600/filters:strip_icc()/pic4595440.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "테오티우아칸", "bgg": 270364}, {"id": "e40", "type": "exp", "title": "시틀레에 드리운 암운", "eng": "Teotihuacan: Shadow of Xitle", "cover": "https://cf.geekdo-images.com/QjUjyTIn8WdoDIeO21i6EA__itemrep@2x/img/FL9SzEIhbba7_Q8YLgltuczMgR4=/fit-in/492x600/filters:strip_icc()/pic5036680.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "테오티우아칸", "bgg": 293473}, {"id": "e41", "type": "exp", "title": "제국의 부상", "eng": "Star Wars: Rebellion – Rise of the Empire", "cover": "https://cf.geekdo-images.com/776PfVZJzSr6aMUaQYhKBg__itemrep@2x/img/VW0D27WehJzDu1J8paswA8BhyQw=/fit-in/492x600/filters:strip_icc()/pic3555413.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "스타워즈: 리벨리온", "bgg": 226840}, {"id": "e42", "type": "exp", "title": "거대한 마을", "eng": "Le Havre: Le Grand Hameau", "cover": "https://cf.geekdo-images.com/gcRJIPiL-yamgpiaxgWVpg__itemrep/img/XUC4yMxNWd6GF6TXUFeTJzIedHY=/fit-in/246x300/filters:strip_icc()/pic657431.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "르아브르: 컴플리트 에디션", "bgg": 65996}, {"id": "e44", "type": "exp", "title": "마린 월드", "eng": "Ark Nova: Marine Worlds", "cover": "https://cf.geekdo-images.com/MBZVrviRAR8NbW6LyUYE-w__itemrep@2x/img/fdJpCMBcT-AZYUKbmfvF2FDyrwE=/fit-in/492x600/filters:strip_icc()/pic7501708.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아크 노바", "bgg": 368966}, {"id": "e45", "type": "exp", "title": "동물원 지도 팩 1 (지도세트 A)", "eng": "Ark Nova: Zoo Map Pack 1", "cover": "https://cf.geekdo-images.com/XtY99AlaiCKEClca1ShawA__itemrep/img/WcDRMKT5C2AfzgMIBj-0JmbcXwY=/fit-in/246x300/filters:strip_icc()/pic6991687.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아크 노바", "bgg": 368158}, {"id": "e46", "type": "exp", "title": "턴 제로", "eng": "Twilight Struggle: Turn Zero", "cover": "https://cf.geekdo-images.com/PwmWNyLZes72Vqo1HXwbVw__itemrep@2x/img/IxTELvtiQbqXFw6It-I2tdVdDac=/fit-in/492x600/filters:strip_icc()/pic2792915.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "황혼의 투쟁", "bgg": 163247}, {"id": "e48", "type": "exp", "title": "돌아온 광신도의 밤", "eng": "Arkham Horror: The Card Game – Return to the Night of the Zealot", "cover": "https://cf.geekdo-images.com/mkEIfY7eqw-noAvJWhBpcw__itemrep@2x/img/JJJjgDIRyoK_lrTkaRfPcoYsACc=/fit-in/492x600/filters:strip_icc()/pic3948615.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 244145}, {"id": "e49", "type": "exp", "title": "던위치의 유산 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion", "cover": "https://cf.geekdo-images.com/Wk12CSFgP7C3wFf-6bSLJQ__itemrep@2x/img/oYBPkBJ32oBvGgrWAfZBGHLvRLs=/fit-in/492x600/filters:strip_icc()/pic6738308.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 347149}, {"id": "e50", "type": "exp", "title": "돌아온 던위치의 유산", "eng": "Arkham Horror: The Card Game – Return to the Dunwich Legacy", "cover": "https://cf.geekdo-images.com/WZEQtJPIdIEqOAwB9EAKSA__itemrep/img/Vni4E78_tcaHAlUB1Nzu1_1oauU=/fit-in/246x300/filters:strip_icc()/pic8249466.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 260311}, {"id": "e51", "type": "exp", "title": "카르코사로 가는 길 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Path to Carcosa: Campaign Expansion", "cover": "https://cf.geekdo-images.com/nZv0ZS4sONd2C7iijUP0cA__itemrep@2x/img/hjG94ku-E8rdyO-FRB6c0krCCak=/fit-in/492x600/filters:strip_icc()/pic6738276.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 358212}, {"id": "e52", "type": "exp", "title": "돌아온 카르코사로 가는 길", "eng": "Arkham Horror: The Card Game – Return to the Path to Carcosa", "cover": "https://cf.geekdo-images.com/iztfLAIBk_Lo5YdYtCIkEw__itemrep@2x/img/146nQ-MZpyrCbjxO50V6xQVcSEQ=/fit-in/492x600/filters:strip_icc()/pic5005328.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 279196}, {"id": "e53", "type": "exp", "title": "잊힌 시대 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Forgotten Age: Campaign Expansion", "cover": "https://cf.geekdo-images.com/lVVYsrIKeEtIR2RW87ZvQw__itemrep@2x/img/zOICP7felSW4dZXAyF_uCq5W6pY=/fit-in/492x600/filters:strip_icc()/pic7360944.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 377055}, {"id": "e54", "type": "exp", "title": "돌아온 잊힌 시대", "eng": "Arkham Horror: The Card Game – Return to the Forgotten Age", "cover": "https://cf.geekdo-images.com/zLqSNd-KMZ6r2svEQGtdyA__itemrep/img/ntuVyYxnUveRQmc-gxYDm7f_qRM=/fit-in/246x300/filters:strip_icc()/pic8249467.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 302213}, {"id": "e55", "type": "exp", "title": "끝맺지 못한 의식 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Circle Undone: Campaign Expansion", "cover": "https://cf.geekdo-images.com/anXYz5VFKC4HUaDjUjmigg__itemrep/img/ppEyzQCTrcyrYi1QLEVtp6zwlE4=/fit-in/246x300/filters:strip_icc()/pic7410296.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 382510}, {"id": "e56", "type": "exp", "title": "돌아온 끝맺지 못한 의식", "eng": "Arkham Horror: The Card Game – Return to the Circle Undone", "cover": "https://cf.geekdo-images.com/YZSoUTmG5eZJU5wbSTLwPA__itemrep/img/-VhqqmzX5z9YLCifUYRRk5IfdHw=/fit-in/246x300/filters:strip_icc()/pic8249468.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 333025}, {"id": "e57", "type": "exp", "title": "꿈을 먹는 자 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Dream-Eaters: Campaign Expansion", "cover": "https://cf.geekdo-images.com/lRamkyeF-oQUyBZNbccAYQ__itemrep/img/cnpCphtfeY8emjl3XfHqLqufF1Y=/fit-in/246x300/filters:strip_icc()/pic8084173.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 414602}, {"id": "e58", "type": "exp", "title": "인스머스의 음모 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Innsmouth Conspiracy: Campaign Expansion", "cover": "https://cf.geekdo-images.com/AMCPmw-dK0Ntzr_YPPM1Fw__itemrep/img/bfmgvMFbWzfjfI2EQsW7iiSKBE4=/fit-in/246x300/filters:strip_icc()/pic8456747.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 429274}, {"id": "e59", "type": "exp", "title": "지구의 끝자락 캠페인 확장", "eng": "Arkham Horror: The Card Game – Edge of the Earth: Campaign Expansion", "cover": "https://cf.geekdo-images.com/zCBeaFMFckzNCwJihcOXLQ__itemrep@2x/img/74JpR99DUO0LJuckbA_5zSembDo=/fit-in/492x600/filters:strip_icc()/pic7003509.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 340035}, {"id": "e60", "type": "exp", "title": "멍컴 호러: 야옹라토텝의 간섭", "eng": "Barkham Horror: The Card Game – The Meddling of Meowlathotep: Scenario Pack", "cover": "https://cf.geekdo-images.com/7OfrvLPM7z-FRDnQgg8_fQ__itemrep@2x/img/lUq1osj61WmOUrX6O5epqThgQU0=/fit-in/492x600/filters:strip_icc()/pic5873970.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 295594}, {"id": "e61", "type": "exp", "title": "엑셀시어 호텔의 살인 사건", "eng": "Arkham Horror: The Card Game – Murder at the Excelsior Hotel: Scenario Pack", "cover": "https://cf.geekdo-images.com/lnnx3Cc9OOCDkQbQkplN0Q__itemrep@2x/img/n7U7-K5vHP69XjgQrr1ZABSR5b4=/fit-in/492x600/filters:strip_icc()/pic5055160.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 284354}, {"id": "e62", "type": "exp", "title": "심연의 수호자", "eng": "Arkham Horror: The Card Game – Guardians of the Abyss: Scenario Pack", "cover": "https://cf.geekdo-images.com/sYEya9jwGlTNEYCc2kwDJw__itemrep@2x/img/xrNsygpGKYiw0kgCOJCWbyY9TNQ=/fit-in/492x600/filters:strip_icc()/pic4278768.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 252899}, {"id": "e63", "type": "exp", "title": "시간을 초월한 음모", "eng": "Arkham Horror: The Card Game – Machinations Through Time: Scenario Pack", "cover": "https://cf.geekdo-images.com/q4DDqsSNBS1Ow_ICdBTfeg__itemrep/img/QaCOfA4fScIpPg2hLgGYwYVdotA=/fit-in/246x300/filters:strip_icc()/pic6392756.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 347147}, {"id": "e64", "type": "exp", "title": "광기의 미궁", "eng": "Arkham Horror: The Card Game – The Labyrinths of Lunacy: Scenario Pack", "cover": "https://cf.geekdo-images.com/w8VQTyhgxg8WDz5hoUjlaw__itemrep@2x/img/HKNdRpl-xj4meHl_AcOQO8yCWtQ=/fit-in/492x600/filters:strip_icc()/pic3789711.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 233977}, {"id": "e65", "type": "exp", "title": "진홍색 열쇠 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Scarlet Keys: Campaign Expansion", "cover": "https://cf.geekdo-images.com/bOrl7NLZ8iQbFTnMKmv6Ew__itemrep@2x/img/UofWYPF197BtHlEPa961HuzIvTw=/fit-in/492x600/filters:strip_icc()/pic8113973.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 366215}, {"id": "e66", "type": "exp", "title": "한탕과 허탕", "eng": "Arkham Horror: The Card Game – Fortune and Folly: Scenario Pack", "cover": "https://cf.geekdo-images.com/jD7dWi7jXZiCsyqEzhix2w__itemrep/img/ODsryYGY7-ivXRlTe1e4-mncysY=/fit-in/246x300/filters:strip_icc()/pic7402437.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 372720}, {"id": "e67", "type": "exp", "title": "헴록 베일의 축일 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Feast of Hemlock Vale: Campaign Expansion", "cover": "https://cf.geekdo-images.com/yy5AeDELW6xihT09Z2CKmA__itemrep@2x/img/uz8g8S25RqxD9nrXkIrYkzPiwPw=/fit-in/492x600/filters:strip_icc()/pic8113977.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 398893}, {"id": "e68", "type": "exp", "title": "수몰된 도시 캠페인 확장", "eng": "Arkham Horror: The Card Game – The Drowned City: Campaign Expansion", "cover": "https://cf.geekdo-images.com/Y3w5ylkQ7oW8RGKRT22amg__itemrep/img/gRcwtNnCQkpibNpGMiN-mKl7Q2Y=/fit-in/246x300/filters:strip_icc()/pic9283705.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아컴호러 카드게임", "bgg": 428879}, {"id": "e69", "type": "exp", "title": "아라키스 반란 프로모 카드", "eng": "Dune: Imperium – Uprising: Arrakis Revolt Promo Card", "cover": "https://cf.geekdo-images.com/jm_oMqFpGZlH48F8qw3TmQ__itemrep@2x/img/UbnT4CfJ9NAmIFSAbHtlXdl8Hms=/fit-in/492x600/filters:strip_icc()/pic7911552.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "듄:임페리움 봉기", "bgg": 404444}, {"id": "e70", "type": "exp", "title": "혈통", "eng": "Dune: Imperium – Bloodlines", "cover": "https://cf.geekdo-images.com/6g0FIZJK1zujPSrKuToCZw__itemrep@2x/img/eSI5DQzYaQ37vYQ-RezbLXbvMZM=/fit-in/492x600/filters:strip_icc()/pic8350442.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "듄:임페리움 봉기", "bgg": 426129}, {"id": "e71", "type": "exp", "title": "무자비한 리더십 프로모 카드", "eng": "Dune: Imperium – Ruthless Leadership Promo Card", "cover": "https://cf.geekdo-images.com/wHu3qZRiJkfoDbFhX-KlBA__itemrep/img/vD7qdvpBxPeaivuwYMtEFrVvzbs=/fit-in/246x300/filters:strip_icc()/pic9096344.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "듄:임페리움 봉기", "bgg": 434489}, {"id": "e72", "type": "exp", "title": "모략", "eng": "Dune: Imperium – Conspiracy", "cover": "https://cf.geekdo-images.com/vDzkVDmP0-77QtDZGzFrEA__itemrep@2x/img/RLt5ywhwzfaVYEyJ07oTQJ6U_YI=/fit-in/492x600/filters:strip_icc()/pic9655101.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "듄:임페리움 봉기", "bgg": 472822}, {"id": "e73", "type": "exp", "title": "그라시아 거리", "eng": "Barcelona: Passeig de Gràcia", "cover": "https://cf.geekdo-images.com/6D3xJEyZ2llIFFF3ur7pwQ__itemrep@2x/img/gEVGYloTDWhIa4rgpVqfxJ0AIks=/fit-in/492x600/filters:strip_icc()/pic8051209.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "바르셀로나", "bgg": 415314}, {"id": "e74", "type": "exp", "title": "새 여명의 지도자들", "eng": "Beyond the Sun: Leaders of the New Dawn", "cover": "https://cf.geekdo-images.com/u_jw17ffD1Qr1OmVCsNCRw__itemrep@2x/img/zgeSPN4sDfoea9djV4cbZVdPaDs=/fit-in/492x600/filters:strip_icc()/pic7362301.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "태양너머로", "bgg": 378291}, {"id": "e75", "type": "exp", "title": "교역과 음모", "eng": "Orléans: Trade & Intrigue", "cover": "https://cf.geekdo-images.com/oIkUXEamzeUHHf-Jhow_zg__itemrep@2x/img/77LJvJhlnqPId4vTfyJ1vdQako4=/fit-in/492x600/filters:strip_icc()/pic6228509.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "오를레앙", "bgg": 204814}, {"id": "e76", "type": "exp", "title": "침략", "eng": "Orléans: Invasion", "cover": "https://cf.geekdo-images.com/-O8aknZBX_3iod1HTAH4uw__itemrep@2x/img/YxAeotEYGBwXwi9eEc3yNJRNvOM=/fit-in/492x600/filters:strip_icc()/pic6228512.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "오를레앙", "bgg": 183682}, {"id": "e79", "type": "exp", "title": "말차", "eng": "The White Castle: Matcha", "cover": "https://cf.geekdo-images.com/xPO9VCD5-KeLzukaWVTzGw__itemrep@2x/img/kXdZs3LQNqIMWmhRko9fdrAWUyc=/fit-in/492x600/filters:strip_icc()/pic8179939.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "백로성", "bgg": 420321}, {"id": "e80", "type": "exp", "title": "소금 (살사)", "eng": "Concordia: Salsa", "cover": "https://cf.geekdo-images.com/-4HtbGtzFMC14laR8Azj9Q__itemrep@2x/img/tgkiAyLQe7ShJpzYZMZEumJWI94=/fit-in/492x600/filters:strip_icc()/pic3882304.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "콩코르디아", "bgg": 181084}, {"id": "e81", "type": "exp", "title": "발레아리카/키프로스 (어시장 포함)", "eng": "Concordia: Balearica / Cyprus", "cover": "https://cf.geekdo-images.com/zSNZRU9H8sNpB42faKnLsw__itemrep@2x/img/jD2BQW9xEz4pcLVPeTQjemqs8bQ=/fit-in/492x600/filters:strip_icc()/pic4995284.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "콩코르디아", "bgg": 283177}, {"id": "e82", "type": "exp", "title": "탐험 대장", "eng": "Lost Ruins of Arnak: Expedition Leaders", "cover": "https://cf.geekdo-images.com/U4aoXbKATU7YbA8bAT73FQ__itemrep@2x/img/RDaIsuMfAUp3Ip3z0HJcO_mhI0M=/fit-in/492x600/filters:strip_icc()/pic6253876.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아르낙의 잊혀진 유적", "bgg": 341254}, {"id": "e83", "type": "exp", "title": "사라진 탐험대", "eng": "Lost Ruins of Arnak: The Missing Expedition", "cover": "https://cf.geekdo-images.com/TABbfOUUMAuD6R7WEK8PZg__itemrep@2x/img/japqbFQyJUyNpDxrAknUSC2crFY=/fit-in/492x600/filters:strip_icc()/pic7412877.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "아르낙의 잊혀진 유적", "bgg": 382350}, {"id": "e84", "type": "exp", "title": "미지의 바다", "eng": "Endeavor: Deep Sea – Uncharted Waters", "cover": "https://cf.geekdo-images.com/gef4hg9bxO7JQvy9HXHeBw__itemrep@2x/img/FAzHUi8C6KVh1QcTHV8VXzl-URo=/fit-in/492x600/filters:strip_icc()/pic8895058.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "엔데버:심해", "bgg": 446892}, {"id": "e85", "type": "exp", "title": "디럭스 업그레이드 팩", "eng": "Endeavor: Deep Sea – Deluxe Upgrade Pack", "cover": "https://cf.geekdo-images.com/pKEQnTMeZO_UxMA-XFWzIg__itemrep/img/z9o7R3vHLPOVWmv-7omXC8aLYn4=/fit-in/246x300/filters:strip_icc()/pic9309371.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "엔데버:심해", "bgg": 442632}, {"id": "e86", "type": "exp", "title": "투스카니 에센셜 에디션", "eng": "Viticulture: Tuscany Essential Edition", "cover": "https://cf.geekdo-images.com/Xf1C1NuxY1YOHPFmpmNqiw__itemrep@2x/img/jJPffSJSn75XgtED23I2VptNxIU=/fit-in/492x600/filters:strip_icc()/pic3064278.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "비티컬처 에센셜 에디션", "bgg": 202174}, {"id": "e87", "type": "exp", "title": "무어 비지터스", "eng": "Viticulture: Moor Visitors Expansion", "cover": "https://cf.geekdo-images.com/txJxuqyrMa3TeTDur4AfLg__itemrep@2x/img/RQT-sV-MCMEDiG3JG7AtDeesyqY=/fit-in/492x600/filters:strip_icc()/pic2900453.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "비티컬처 에센셜 에디션", "bgg": 193823}, {"id": "e88", "type": "exp", "title": "비티컬처 월드 협동 확장", "eng": "Viticulture World: Cooperative Expansion", "cover": "https://cf.geekdo-images.com/dPjso_7GLXiW0uO7oe6-xw__itemrep@2x/img/bVOjUKDpc3EQr7HT9MAIqPL5vQc=/fit-in/492x600/filters:strip_icc()/pic6809375.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "비티컬처 에센셜 에디션", "bgg": 360226}, {"id": "e89", "type": "exp", "title": "라인밸리 방문", "eng": "Viticulture: Visit from the Rhine Valley", "cover": "https://cf.geekdo-images.com/6v7FUpoL322Yo-xA48s26A__itemrep@2x/img/r6c8XvcAFcv-jXN3yZ6LL3kDKEM=/fit-in/492x600/filters:strip_icc()/pic4058914.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "비티컬처 에센셜 에디션", "bgg": 248929}, {"id": "e90", "type": "exp", "title": "묻혀 버린 비밀", "eng": "Aeon's End: Buried Secrets", "cover": "https://cf.geekdo-images.com/1i2xKw86Pp4KobPtz1T3tA__itemrep@2x/img/WmXFOiooWSSmUX8qEzLYITCKj-8=/fit-in/492x600/filters:strip_icc()/pic4783203.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "에이언즈 엔드 레거시", "bgg": 246805}, {"id": "e91", "type": "exp", "title": "영원한 전쟁", "eng": "Aeon's End: War Eternal", "cover": "https://cf.geekdo-images.com/H2st1bZH4O0FM46NhKMqyQ__itemrep/img/NmbNKxUlppKYYJFNxqn7GEDnwPg=/fit-in/246x300/filters:strip_icc()/pic3430893.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "에이언즈 엔드", "bgg": 218417}, {"id": "e92", "type": "exp", "title": "유럽 확장", "eng": "Wingspan: European Expansion", "cover": "https://cf.geekdo-images.com/7izK8WM_bgtvBzxQvLGz-A__itemrep@2x/img/rb28zYe36htPOlOyiTgBrscFzSA=/fit-in/492x600/filters:strip_icc()/pic4982682.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "윙스팬", "bgg": 290448}, {"id": "e93", "type": "exp", "title": "오세아니아 확장", "eng": "Wingspan: Oceania Expansion", "cover": "https://cf.geekdo-images.com/Nl_5PvrmI6aS-1qqiJ6JAw__itemrep@2x/img/5lLHt49wxVpoOK1Pd_kmhYUnJqM=/fit-in/492x600/filters:strip_icc()/pic5685481.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "윙스팬", "bgg": 300580}, {"id": "e94", "type": "exp", "title": "아시아", "eng": "Wingspan Asia", "cover": "https://cf.geekdo-images.com/h1dRxq4lNMpuSUSGdgCmfA__itemrep@2x/img/5BuO07EW9pv5P7ioiHSFfg7cVL8=/fit-in/492x600/filters:strip_icc()/pic7107431.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "윙스팬", "bgg": 366161}, {"id": "e95", "type": "exp", "title": "아메리카 확장", "eng": "Wingspan: Americas Expansion", "cover": "https://cf.geekdo-images.com/DidRjYgGarrVcK1fXkbCIA__itemrep@2x/img/CSBgQo0ZTraio8Y3qWVtGA95lmU=/fit-in/492x600/filters:strip_icc()/pic9326617.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "윙스팬", "bgg": 461932}, {"id": "e96", "type": "exp", "title": "변두리 미니 확장", "eng": "Fliptown: The Outskirts – Mini-Expansion", "cover": "https://cf.geekdo-images.com/V1_Pof6_lN2xgcN_2sEkJw__itemrep@2x/img/9PWB0pLhf1LP8bx7FA0IC__-Q9w=/fit-in/492x600/filters:strip_icc()/pic7101221.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "플립타운", "bgg": 371806}, {"id": "e98", "type": "exp", "title": "뉴 프론티어", "eng": "Fliptown: New Frontier", "cover": "https://cf.geekdo-images.com/NMBEGxISnGfs6P2FfYnKjA__itemrep@2x/img/nk6i-qddRIqr_5K6xcCQavQ3vCI=/fit-in/492x600/filters:strip_icc()/pic8947666.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "플립타운", "bgg": 448546}, {"id": "e99", "type": "exp", "title": "전문가 미니 확장", "eng": "Fliptown: The Specialists Mini-Expansion", "cover": "https://cf.geekdo-images.com/u8b-m7In0sgz5QwmFzWXSA__itemrep@2x/img/UFAmR0XyTOYD0scy1AKaXcS1N7A=/fit-in/492x600/filters:strip_icc()/pic9064334.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "플립타운", "bgg": 452932}, {"id": "e100", "type": "exp", "title": "메인 1", "eng": "Compile: Main 1", "cover": "https://cf.geekdo-images.com/KMSUmBs9elKj4qBMxGVFgw__itemrep@2x/img/CCZ-zo-BaGwYpE8vgVQhb1RRYHg=/fit-in/492x600/filters:strip_icc()/pic8778267.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "컴파일", "bgg": 406652}, {"id": "e101", "type": "exp", "title": "옥스 1", "eng": "Compile: Aux  1", "cover": "https://cf.geekdo-images.com/ekBoM02DkakfGoG56EeqrQ__itemrep@2x/img/H2EADyzbfKMTpzPCPA0ZqikDSEU=/fit-in/492x600/filters:strip_icc()/pic9001673.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "컴파일", "bgg": 417813}, {"id": "e102", "type": "exp", "title": "메인 2", "eng": "Compile: Main 2", "cover": "https://cf.geekdo-images.com/NlEJZ82WjMzIdPyEcQJiUQ__itemrep@2x/img/KGs0toD89lYjB_ZI1MLA90ljqww=/fit-in/492x600/filters:strip_icc()/pic8883907.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "컴파일", "bgg": 440606}, {"id": "e103", "type": "exp", "title": "옥스 2", "eng": "Compile: Aux 2", "cover": "https://cf.geekdo-images.com/aQb9QF1U1kzZ1dIqRfnvyQ__itemrep@2x/img/v3HHedyPUImg2-Dw7FrTDhP1DNg=/fit-in/492x600/filters:strip_icc()/pic9001669.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 2, "expText": "", "sleeve": "", "expList": [], "baseTitle": "컴파일", "bgg": 440921}, {"id": "e104", "type": "exp", "title": "트레이더스", "eng": "Ra: Traders", "cover": "https://cf.geekdo-images.com/BC3Lz66IKiCmDk3m92_f1A__itemrep@2x/img/LQB1xGj2dFY5MRsgLO7KimojRxE=/fit-in/492x600/filters:strip_icc()/pic8362420.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "태양신 라", "bgg": 426753}, {"id": "e105", "type": "exp", "title": "노빌리티", "eng": "War Chest: Nobility", "cover": "https://cf.geekdo-images.com/pPuOyAIrh6qYv0QvpfWP2A__itemrep@2x/img/8zq-W5DQfRumSYVsBCJvLL4dUrI=/fit-in/492x600/filters:strip_icc()/pic4860409.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "워체스트", "bgg": 284444}, {"id": "e106", "type": "exp", "title": "시즈", "eng": "War Chest: Siege", "cover": "https://cf.geekdo-images.com/8zkpPMJOUW6YF8ZRJmGuFQ__itemrep@2x/img/22zD0wzLSGlm5DSfMuBhoQFHC5s=/fit-in/492x600/filters:strip_icc()/pic6031075.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "워체스트", "bgg": 324656}, {"id": "e107", "type": "exp", "title": "나이트폴", "eng": "War Chest: Nightfall", "cover": "https://cf.geekdo-images.com/47svrIp_8WxJAMeyAvn6hA__itemrep@2x/img/NN0we_28ZKfYpFPEg3-sns2-10U=/fit-in/492x600/filters:strip_icc()/pic7522071.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "워체스트", "bgg": 388565}, {"id": "e108", "type": "exp", "title": "토너먼트 키트", "eng": "War Chest: Tournament Kit", "cover": "https://cf.geekdo-images.com/Mt8egSTdDun4Lz1NLovJWQ__itemrep@2x/img/AL7s2lVG__fWVv6O42HbvMD4wjM=/fit-in/492x600/filters:strip_icc()/pic7611939.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "워체스트", "bgg": 393789}, {"id": "e109", "type": "exp", "title": "숲의 정령 (코다마)", "eng": "Living Forest: Kodama", "cover": "https://cf.geekdo-images.com/Ec9pa6lDoUyM7h7Ujuh7Jg__itemrep@2x/img/p8OFvnHMFwtFbaN0X2RPd9eOkT8=/fit-in/492x600/filters:strip_icc()/pic7318147.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "리빙포레스트", "bgg": 371429}, {"id": "e110", "type": "exp", "title": "숲의 변두리", "eng": "Forest Shuffle: Woodland Edge", "cover": "https://cf.geekdo-images.com/gCeEF7KsXH6n1QLHU-p7pg__itemrep@2x/img/lL92XXuOrTebv0UbjPBDvGyfAQo=/fit-in/492x600/filters:strip_icc()/pic9821877.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "포레스트 셔플", "bgg": 424129}, {"id": "e111", "type": "exp", "title": "알파인", "eng": "Forest Shuffle: Alpine", "cover": "https://cf.geekdo-images.com/TIFNkzfeBZvSE1kCwUcOYQ__itemrep@2x/img/55c2ELyT2IvTZ5SPGLKnZLNGnEY=/fit-in/492x600/filters:strip_icc()/pic9821870.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "포레스트 셔플", "bgg": 412576}, {"id": "e112", "type": "exp", "title": "탐험", "eng": "Forest Shuffle: Exploration", "cover": "https://cf.geekdo-images.com/12szLmUvqmOo6cyie9BWPA__itemrep@2x/img/0J29QoSIkqN5frbvYcZG8goqC64=/fit-in/492x600/filters:strip_icc()/pic9821874.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "포레스트 셔플", "bgg": 438231}, {"id": "e114", "type": "exp", "title": "폭우를 뚫고", "eng": "Heat: Heavy Rain", "cover": "https://cf.geekdo-images.com/Vlbfl6z6JIwtAt-KjM_A3Q__itemrep@2x/img/mCBuC3A-vvPcc_zthXrp4eogH8o=/fit-in/492x600/filters:strip_icc()/pic7947956.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "히트: 질주의 열기", "bgg": 410291}, {"id": "e115", "type": "exp", "title": "터널 비전", "eng": "Heat: Tunnel Vision", "cover": "https://cf.geekdo-images.com/ez01nzXEqZgLn0lx714eqA__itemrep@2x/img/EGQ9akNVUjLMWwkjsV7KpcGnTT8=/fit-in/492x600/filters:strip_icc()/pic8647210.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "히트: 질주의 열기", "bgg": 436904}, {"id": "e116", "type": "exp", "title": "록키 로드", "eng": "Heat: Rocky Roads", "cover": "https://cf.geekdo-images.com/6DfO2EfUiXNmvdfKTIqqiw__itemrep@2x/img/aIEZAZEDaYh35FXc44BOdzKMjE4=/fit-in/492x600/filters:strip_icc()/pic9288354.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "히트: 질주의 열기", "bgg": 459763}, {"id": "e117", "type": "exp", "title": "레전드", "eng": "Heat: Legends", "cover": "https://cf.geekdo-images.com/456T_oFNw3uulcp1vyKcMg__itemrep@2x/img/wxvF6mOCV7zkb-5JXcbzetROUf8=/fit-in/492x600/filters:strip_icc()/pic9373818.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "히트: 질주의 열기", "bgg": 463405}, {"id": "e118", "type": "exp", "title": "시나리오 4: 오페라의 공황", "eng": "Kronologic: Paris 1920 – Panique à l'Opera", "cover": "https://cf.geekdo-images.com/vJsjN2rdwm_YqWe2ZyLaxg__itemrep/img/mfh0oL8G4VZWG4v6foWrcC5BkkA=/fit-in/246x300/filters:strip_icc()/pic8344767.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "크로놀로직 파리 1920", "bgg": 425970}, {"id": "e119", "type": "exp", "title": "시나리오 5: 저주받은 연인들", "eng": "Kronologic: Paris 1920 – Les Amants Maudits", "cover": "https://cf.geekdo-images.com/s1v_JZPjEu4rEUAP7eeO7w__itemrep/img/FabZhZEzssaZeImbgx0LWXYZH0s=/fit-in/246x300/filters:strip_icc()/pic8344766.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "크로놀로직 파리 1920", "bgg": 425974}, {"id": "e120", "type": "exp", "title": "클론 워즈 에디션", "eng": "Star Wars: The Deckbuilding Game – Clone Wars Edition", "cover": "https://cf.geekdo-images.com/IUB2pVEHP164aYDqsRAJuQ__itemrep@2x/img/PBlkYdpwnr_L_cayHbHmvNVh0ZA=/fit-in/492x600/filters:strip_icc()/pic8273095.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 3, "expText": "", "sleeve": "", "expList": [], "baseTitle": "스타워즈 덱빌딩게임", "bgg": 422332}, {"id": "e121", "type": "exp", "title": "만달로리안 세력 팩", "eng": "Star Wars: The Deckbuilding Game – Mandalorian Faction Pack", "cover": "https://cf.geekdo-images.com/kfFVVstVXNGyfs5UGw7QTQ__itemrep@2x/img/LLC2YtCEsAFB-vaPCg1SQWd8gFM=/fit-in/492x600/filters:strip_icc()/pic9292165.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 3, "expText": "", "sleeve": "", "expList": [], "baseTitle": "스타워즈 덱빌딩게임", "bgg": 453918}, {"id": "e122", "type": "exp", "title": "반란군 & 제국군 증원 확장", "eng": "Star Wars: The Deckbuilding Game – Rebels & Empire Reinforcements Expansion", "cover": "https://cf.geekdo-images.com/xa_h0zPCNPYQCpe4VjkcuQ__itemrep@2x/img/7Kq56cG-LF2q7xuQVasMVGqYwzo=/fit-in/492x600/filters:strip_icc()/pic9580388.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 3, "expText": "", "sleeve": "", "expList": [], "baseTitle": "스타워즈 덱빌딩게임", "bgg": 469673}, {"id": "e123", "type": "exp", "title": "미니 확장", "eng": "해녀: Sea Divers of Jeju mini expansion", "cover": "https://cf.geekdo-images.com/pV47ZFuPgz8ToK2I95Rn0w__itemrep/img/uHbdBgn-c5QDvzxegq8fyjgwDSQ=/fit-in/246x300/filters:strip_icc()/pic9705971.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 5, "expText": "", "sleeve": "", "expList": [], "baseTitle": "해녀", "bgg": 475425}, {"id": "e124", "type": "exp", "title": "5~6인 확장", "eng": "Sagrada: 5-6 Player Expansion", "cover": "https://cf.geekdo-images.com/Fa7AXB525_XEDatF3jOOWQ__itemrep/img/BLtXAMGzz0ocEg53ssEpTm9u5R8=/fit-in/246x300/filters:strip_icc()/pic4238050.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "사그라다", "bgg": 244262}, {"id": "e125", "type": "exp", "title": "위대한 파사드: 수난", "eng": "Sagrada: The Great Facades – Passion", "cover": "https://cf.geekdo-images.com/38rJtMZP6z5SeDwexSe-6Q__itemrep@2x/img/vbX0Rox5ThclTy34-QvEQLcc1jk=/fit-in/492x600/filters:strip_icc()/pic4945855.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "사그라다", "bgg": 263695}, {"id": "e126", "type": "exp", "title": "위대한 파사드: 탄생 (삶)", "eng": "Sagrada: The Great Facades – Life", "cover": "https://cf.geekdo-images.com/2iN5JmoyBCKTjdrXrjj8IQ__itemrep@2x/img/lZ98EUHD7LR1MDcdkDKGREVRFag=/fit-in/492x600/filters:strip_icc()/pic5408962.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 6, "expText": "", "sleeve": "", "expList": [], "baseTitle": "사그라다", "bgg": 301561}, {"id": "e127", "type": "exp", "title": "영리한 여우 챌린지 I (시트 2)", "eng": "Ganz Schön Clever: Challenge I", "cover": "https://cf.geekdo-images.com/sKVrtpCHLSiPiTKYDrsTwQ__itemrep/img/RxqI5sJmXf8NiWIaZsIXTIThwro=/fit-in/246x300/filters:strip_icc()/pic5345353.png", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "영리한 여우", "bgg": 287988}, {"id": "e128", "type": "exp", "title": "두 배로 영리한 여우", "eng": "Twice as Clever!", "cover": "https://cf.geekdo-images.com/5F4jkBIAbtkLJXOtvBjh3g__itemrep@2x/img/Ju3IEq0cinpRq5wmLsPKpxJkrkw=/fit-in/492x600/filters:strip_icc()/pic8014068.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "영리한 여우", "bgg": 269210}, {"id": "e129", "type": "exp", "title": "클레버 큐브드", "eng": "Clever Cubed", "cover": "https://cf.geekdo-images.com/ksjSyTc0AY0M7CKLD6OA5w__itemrep@2x/img/euTabx0_C0czf1dL8GK83xBbBVY=/fit-in/492x600/filters:strip_icc()/pic5929690.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "영리한 여우", "bgg": 316546}, {"id": "e130", "type": "exp", "title": "클레버 포에버", "eng": "Clever 4Ever", "cover": "https://cf.geekdo-images.com/sPi_5WA2TdMTNx0ZGeshTg__itemrep@2x/img/l5fg50JWV7x2rLxPZAZ-GZdmYXg=/fit-in/492x600/filters:strip_icc()/pic7596285.jpg", "rank": null, "weight": null, "best": "", "min": 1, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "영리한 여우", "bgg": 366162}, {"id": "e131", "type": "exp", "title": "케이크 타임 (한 조각의 케이크)", "eng": "Coffee Rush: Piece of Cake", "cover": "https://cf.geekdo-images.com/AK0XaFXem8Pdeu3dU4kggA__itemrep@2x/img/APWzcCqrtVuR3oGp_XgHinsOH2k=/fit-in/492x600/filters:strip_icc()/pic7968971.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "커피러시", "bgg": 411435}, {"id": "e132", "type": "exp", "title": "전설 확장 팩", "eng": "Skull King: Expansion Pack", "cover": "https://cf.geekdo-images.com/4syQ3vYw0LEfkrN9CYgB1g__itemrep@2x/img/lEz5SlaFWtsn0r_uO988vtFo1Nk=/fit-in/492x600/filters:strip_icc()/pic8982812.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 8, "expText": "", "sleeve": "", "expList": [], "baseTitle": "스컬킹", "bgg": 449808}, {"id": "e133", "type": "exp", "title": "나쁜 소식의 곰들", "eng": "Bärenpark: The Bad News Bears", "cover": "https://cf.geekdo-images.com/o4ih9c-FukoLnjwIoZsKAw__itemrep@2x/img/ox72uBgm1nJ4kUTkrhs_JG12eCg=/fit-in/492x600/filters:strip_icc()/pic4698948.jpg", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "베런파크", "bgg": 264238}, {"id": "e135", "type": "exp", "title": "그랜드마스터", "eng": "Kushi Express: Grandmaster", "cover": "https://cf.geekdo-images.com/5N5a_XdBz0v9kGn7U_tkIQ__itemrep/img/Feo9o9XtDINEksvyihIdfzTbSYM=/fit-in/246x300/filters:strip_icc()/pic8873466.png", "rank": null, "weight": null, "best": "", "min": 2, "max": 4, "expText": "", "sleeve": "", "expList": [], "baseTitle": "꼬치의 달인", "bgg": 446266}];
 const BASE=DATA.filter(d=>d.type==='base'), EXP=DATA.filter(d=>d.type==='exp');
 const TABS=[
- {id:'base',label:'본판',count:BASE.length},
- {id:'exp',label:'확장',count:EXP.length},
- {id:'all',label:'전체',count:DATA.length},
- {id:'preorder',label:'선주문',count:0},
- {id:'sell',label:'방출목록',count:0},
- {id:'wish',label:'위시리스트',count:0},
- {id:'noplay',label:'노플 희망작',count:0},
- {id:'diary',label:'게임 일기',count:0},
- {id:'stats',label:'통계',count:null},
- {id:'play',label:'놀이터',count:null},
+ {id:'base',label:'본판',ico:'📚',count:BASE.length},
+ {id:'exp',label:'확장',ico:'🧩',count:EXP.length},
+ {id:'all',label:'전체',ico:'🗂️',count:DATA.length},
+ {id:'preorder',label:'선주문',ico:'📦',count:0},
+ {id:'sell',label:'방출목록',ico:'🏷️',count:0},
+ {id:'wish',label:'위시리스트',ico:'💛',count:0},
+ {id:'noplay',label:'노플 희망작',ico:'🌱',count:0},
+ {id:'diary',label:'게임 일기',ico:'📸',count:null},
+ {id:'stats',label:'통계',ico:'📊',count:null},
+ {id:'play',label:'놀이터',ico:'🎡',count:null},
 ];
-let tab='base', view='shelf', sortKey='default', sortDir=1;
+const COLLECTION=['base','exp','all','preorder','sell','wish','noplay'];
+const SHELF_TABS=['base','exp','all'];
+const BADGE_TABS=['diary','stats','play'];
+const PAGE=24;
+let tab='base', view='shelf', sortKey='rank', sortDir=1, shown=PAGE;
 let filters={players:null,weight:null,best:null,rank:null,hasExp:null};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#e2725b','#4a90a4','#7a9e43','#9b6bb5','#d9a441','#4f6fb5','#c2557a','#5b8a72','#b5651d','#6c7a89'];
 function colorOf(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
+
+/* 로고 글자 */
+$('#logoTitle').innerHTML=[...'SHSH의 보드게임 책장'].map(c=>c===' '?'<span class="sp"></span>':`<span>${c}</span>`).join('');
+$('#subtitle').innerHTML=`본판 <b>${BASE.length}개</b> 확장 <b>${EXP.length}개</b> 전체 <b>${DATA.length}개</b>`;
+$('#logoBtn').onclick=()=>{tab='base';shown=PAGE;render();window.scrollTo({top:0,behavior:'smooth'})};
+
 function players(d){if(!d.min&&!d.max)return '';return d.min===d.max?d.min+'인':d.min+'~'+d.max+'인'}
 function meta(d){
   const p=[];
   if(players(d))p.push('👥 '+players(d));
   if(d.weight)p.push('⚖️ '+Number(d.weight).toFixed(2));
-  if(d.rank)p.push('🏆 #'+d.rank);
+  if(d.best)p.push('⭐ Best '+d.best+'인');
   return p.join(' · ');
 }
-$('#subtitle').textContent=`본판 ${BASE.length}개 · 확장 ${EXP.length}개 · 전체 ${DATA.length}개`;
+function badges(d){
+  let h=d.type==='exp'?'<span class="pill exp">🧩 확장</span>':'<span class="pill base">📚 본판</span>';
+  if(d.type==='exp'&&d.baseTitle)h+=`<span class="pill basetitle">${esc(d.baseTitle)}</span>`;
+  if(d.type==='base'&&d.expList.length)h+=`<span class="pill basetitle">확장 ${d.expList.length}개 보유</span>`;
+  return `<div class="badges">${h}</div>`;
+}
+function coverPanel(d,extraCls=''){
+  const inner=d.cover
+    ?`<img src="${d.cover}" alt="${esc(d.title)} 표지" loading="lazy">`
+    :`<div class="tile" style="background:${colorOf(d.title)}">${esc(d.title)}</div>`;
+  const rank=d.rank?`<span class="rankbadge">👑 #${d.rank}</span>`:'';
+  return `<div class="coverpanel ${extraCls}">${rank}${inner}<div class="shelfbar"></div></div>`;
+}
+function cardHTML(d){
+  if(view==='list')return `<div class="row" data-id="${d.id}">${coverPanel(d)}
+    <div class="info"><div class="ctitle">${esc(d.title)}</div>${badges(d)}
+    <div class="cmeta">${meta(d)}</div></div></div>`;
+  return `<div class="card" data-id="${d.id}">${coverPanel(d)}
+    <div class="ctitle">${esc(d.title)}</div>${badges(d)}
+    <div class="cmeta">${meta(d)}</div></div>`;
+}
 function renderTabs(){
-  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t.id===tab?'on':''}" data-tab="${t.id}">${t.label}${t.count!==null?`<span class="cnt">${t.count}</span>`:''}</button>`).join('');
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t.id===tab?'on':''}" data-tab="${t.id}">
+    ${t.id===tab&&COLLECTION.includes(t.id)?`<span class="cnt">${t.count}</span>`:''}
+    <span class="ico">${t.ico}</span>${t.label}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;shown=PAGE;render()});
 }
 function pool(){
   let arr=tab==='base'?BASE:tab==='exp'?EXP:tab==='all'?DATA:[];
   const q=$('#q').value.trim().toLowerCase();
   if(q)arr=arr.filter(d=>(d.title+' '+d.eng+' '+d.baseTitle).toLowerCase().includes(q));
   const f=filters;
-  if(f.players)arr=arr.filter(d=>d.min<=f.players&&f.players<=d.max);
+  if(f.players==='6+')arr=arr.filter(d=>d.max>=6);
+  else if(f.players)arr=arr.filter(d=>d.min<=f.players&&f.players<=d.max);
   if(f.weight)arr=arr.filter(d=>d.weight&&d.weight>=f.weight[0]&&d.weight<f.weight[1]);
   if(f.best)arr=arr.filter(d=>String(d.best).split(/[^0-9]+/).includes(String(f.best)));
   if(f.rank)arr=arr.filter(d=>d.rank&&d.rank<=f.rank);
@@ -191,85 +559,115 @@ function pool(){
   if(sortKey==='name')arr.sort((a,b)=>a.title.localeCompare(b.title,'ko')*sortDir);
   if(sortKey==='rank')arr.sort((a,b)=>((a.rank??1e9)-(b.rank??1e9))*sortDir);
   if(sortKey==='weight')arr.sort((a,b)=>((a.weight??-1)-(b.weight??-1))*sortDir);
+  if(sortKey==='default'&&sortDir<0)arr.reverse();
   return arr;
 }
-function coverHTML(d,cls=''){
-  return d.cover?`<img class="${cls}" src="${d.cover}" alt="${esc(d.title)} 표지" loading="lazy">`
-    :`<div class="tile" style="background:${colorOf(d.title)}">${esc(d.title)}</div>`;
-}
-function cardHTML(d){
-  if(view==='list')return `<div class="row" data-id="${d.id}">${coverHTML(d)}<div>
-    <div class="ctitle">${d.type==='exp'?'🧩 ':''}${esc(d.title)}</div>
-    ${d.type==='exp'?`<div class="cbase">${esc(d.baseTitle)} 확장</div>`:''}
-    <div class="cmeta">${meta(d)}</div></div></div>`;
-  return `<div class="card" data-id="${d.id}">${d.type==='exp'?'<span class="badge">확장</span>':''}
-    <div class="coverbox">${coverHTML(d)}</div>
-    <div class="ctitle">${esc(d.title)}</div>
-    ${d.type==='exp'?`<div class="cbase">${esc(d.baseTitle)} 확장</div>`:''}
-    <div class="cmeta">${meta(d)}</div></div>`;
-}
-const EMPTY={preorder:['📦','아직 선주문한 게임이 없어요'],sell:['🏷️','방출 목록이 비어 있어요'],wish:['💛','위시리스트가 비어 있어요'],noplay:['🌱','노플 희망작이 비어 있어요'],diary:['📸','아직 게임 일기가 없어요']};
+const EMPTY={
+  preorder:['📦','아직 선주문한 게임이 없어요','선주문한 게임이 생기면 여기에 모을게요'],
+  sell:['🏷️','방출 목록이 비어 있어요','보낼 게임이 생기면 여기에 적어둘게요'],
+  wish:['💛','위시리스트가 비어 있어요','갖고 싶은 게임이 생기면 여기에 담을게요'],
+  noplay:['🌱','노플 희망작이 비어 있어요','아직 못 돌려본 게임이 생기면 여기에 적어둘게요'],
+  diary:['📸','아직 게임 일기가 없어요','플레이한 날의 사진을 여기에 모을게요'],
+};
 function render(){
   renderTabs();
-  const isShelf=['base','exp','all'].includes(tab);
+  const isShelf=SHELF_TABS.includes(tab);
   $('#toolbar').style.display=isShelf?'flex':'none';
-  if(EMPTY[tab]){$('#main').innerHTML=`<div class="empty"><div class="big">${EMPTY[tab][0]}</div><p>${EMPTY[tab][1]}</p></div>`;return}
+  $('#resultCnt').style.display=isShelf?'block':'none';
+  const badgeMode=BADGE_TABS.includes(tab);
+  $('#searchRow').style.display=badgeMode?'none':'flex';
+  $('#tabBadgeRow').style.display=badgeMode?'flex':'none';
+  if(badgeMode){
+    const t=TABS.find(x=>x.id===tab);
+    $('#tabBadge').textContent=`${t.ico} ${t.label}`;
+  }
+  if(EMPTY[tab]){
+    $('#main').innerHTML=`<div class="empty"><div class="big">${EMPTY[tab][0]}</div><p>${EMPTY[tab][1]}</p><small>${EMPTY[tab][2]}</small></div>`;
+    return;
+  }
   if(tab==='stats')return renderStats();
   if(tab==='play')return renderPlay();
   const arr=pool();
-  $('#resultCnt').textContent=arr.length+'개';
-  $('#main').innerHTML=arr.length?`<div class="${view==='shelf'?'shelf':'list'}">${arr.map(cardHTML).join('')}</div>`
-    :`<div class="empty"><div class="big">🔍</div><p>조건에 맞는 게임이 없어요</p></div>`;
+  $('#resultCnt').textContent=`${arr.length}개 게임`;
+  if(!arr.length){
+    $('#main').innerHTML=`<div class="empty"><div class="big">🔍</div><p>조건에 맞는 게임이 없어요</p><small>검색어나 필터를 바꿔보세요</small></div>`;
+    return;
+  }
+  const page=arr.slice(0,shown), remain=arr.length-page.length;
+  $('#main').innerHTML=`<div class="${view==='shelf'?'shelf':'list'}">${page.map(cardHTML).join('')}</div>`
+    +(remain>0?`<div class="more-wrap"><button class="more-btn" id="moreBtn">더 보기 (남은 ${remain}개) 👇</button></div>`:'');
   document.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>openDetail(el.dataset.id));
+  const mb=$('#moreBtn');
+  if(mb)mb.onclick=()=>{shown+=PAGE;render()};
 }
 function openDetail(id){
   const d=DATA.find(x=>x.id===id); if(!d)return;
   const kv=[];
-  if(players(d))kv.push([players(d),d.type==='exp'?'본판 인원':'인원']);
-  if(d.best)kv.push([d.best+'인','Best 인원']);
-  if(d.weight)kv.push([Number(d.weight).toFixed(2),'웨이트']);
-  if(d.rank)kv.push(['#'+d.rank,'긱순위']);
-  if(d.type==='base'&&d.expList.length)kv.push([d.expList.length+'개','보유 확장']);
-  $('#detail').innerHTML=`<button class="mclose" data-close="detailBg">✕</button>
-    ${d.cover?`<img class="mcover" src="${d.cover}" alt="${esc(d.title)} 표지">`:`<div class="mtile" style="background:${colorOf(d.title)}">${esc(d.title)}</div>`}
-    <h2>${d.type==='exp'?'🧩 ':''}${esc(d.title)}</h2>
-    <div class="eng">${esc(d.eng)}${d.type==='exp'?' · 확장':''}</div>
-    ${d.type==='exp'?`<div class="sec" style="text-align:center"><p>📚 <b>${esc(d.baseTitle)}</b>의 확장이에요</p></div>`:''}
-    <div class="kv">${kv.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>
+  if(players(d))kv.push([players(d),d.type==='exp'?'본판 인원':'플레이 인원']);
+  if(d.best)kv.push([d.best+'인','⭐ Best 인원']);
+  if(d.weight)kv.push([Number(d.weight).toFixed(2),'⚖️ 웨이트']);
+  if(d.rank)kv.push(['#'+d.rank,'👑 긱순위']);
+  if(d.type==='base'&&d.expList.length)kv.push([d.expList.length+'개','🧩 보유 확장']);
+  $('#detail').innerHTML=`<button class="mclose" data-close="detailBg" aria-label="닫기">✕</button>
+    ${coverPanel(d,'detail-cover')}
+    <h2 class="detail-title">${esc(d.title)}</h2>
+    <div class="eng">${esc(d.eng)}</div>
+    <div class="badges detail-badges">
+      ${d.type==='exp'?'<span class="pill exp">🧩 확장</span>':'<span class="pill base">📚 본판</span>'}
+      ${d.type==='exp'&&d.baseTitle?`<span class="pill basetitle">📚 ${esc(d.baseTitle)}의 확장</span>`:''}
+    </div>
+    ${kv.length?`<div class="spec">${kv.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`:''}
     ${d.type==='base'&&d.expList.length?`<div class="sec"><h3>🧩 보유 확장 ${d.expList.length}개</h3><ul>${d.expList.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
-    ${d.sleeve?`<div class="sec"><h3>🃏 슬리브</h3><p>${esc(d.sleeve)}</p></div>`:''}`;
+    ${d.sleeve?`<div class="sec"><h3>🃏 슬리브</h3><p>${esc(d.sleeve)}</p></div>`:''}
+    <div class="detail-btns">
+      ${d.bgg?`<a href="https://boardgamegeek.com/boardgame/${d.bgg}" target="_blank" rel="noopener">🎲 BGG에서 보기</a>`:''}
+      <button id="copyLinkBtn">🔗 링크 복사</button>
+    </div>`;
   $('#detailBg').classList.add('open');
   bindClose();
+  $('#copyLinkBtn').onclick=()=>copyText(location.origin+location.pathname+'?game='+d.id,'🔗 게임 링크가 복사됐어요!');
 }
 function bindClose(){document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.remove('open'))}
 document.querySelectorAll('.modal-bg').forEach(bg=>bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open')}));
-$('#q').addEventListener('input',()=>{if(!['base','exp','all'].includes(tab))tab='all';render()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open'));
+});
+$('#q').addEventListener('input',()=>{if(!SHELF_TABS.includes(tab))tab='all';shown=PAGE;render()});
 $('#dice').onclick=()=>{
-  const arr=['base','exp','all'].includes(tab)?pool():DATA;
+  const arr=SHELF_TABS.includes(tab)?pool():DATA;
   if(!arr.length)return toast('추천할 게임이 없어요');
   const d=arr[Math.floor(Math.random()*arr.length)];
   openDetail(d.id); toast('🎲 오늘의 추천: '+d.title);
 };
-$('#sortSel').onchange=e=>{sortKey=e.target.value;render()};
-$('#dirBtn').onclick=()=>{sortDir*=-1;$('#dirBtn').textContent=sortDir>0?'⬆️ 오름차순':'⬇️ 내림차순';render()};
-$('#viewBtn').onclick=()=>{view=view==='shelf'?'list':'shelf';$('#viewBtn').textContent=view==='shelf'?'☰ 리스트':'📚 선반';render()};
+$('#sortSel').onchange=e=>{sortKey=e.target.value;shown=PAGE;render()};
+$('#dirBtn').onclick=()=>{sortDir*=-1;$('#dirBtn').textContent=sortDir>0?'⬆️':'⬇️';shown=PAGE;render()};
+function setView(v){
+  view=v;
+  $('#segShelf').classList.toggle('on',v==='shelf');
+  $('#segList').classList.toggle('on',v==='list');
+  render();
+}
+$('#segShelf').onclick=()=>setView('shelf');
+$('#segList').onclick=()=>setView('list');
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
-$('#shareBtn').onclick=async()=>{
-  try{await navigator.clipboard.writeText(location.href);toast('🔗 공유 링크가 복사됐어요!')}
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text);toast(msg)}
   catch{
-    const ta=document.createElement('textarea');ta.value=location.href;document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');toast('🔗 공유 링크가 복사됐어요!')}catch{toast(location.href)}
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast(msg)}catch{toast(text)}
     ta.remove();
   }
-};
-/* filters */
+}
+$('#shareBtn').onclick=()=>copyText(location.origin+location.pathname,'🔗 공유 링크가 복사됐어요!');
+
+/* ===== 필터 ===== */
 const FGROUPS=[
- {key:'players',label:'👥 인원',opts:[1,2,3,4,5,6].map(n=>[n,n+'인'])},
- {key:'weight',label:'⚖️ 웨이트',opts:[[[0,2],'~2.0 가벼움'],[[2,3],'2.0~3.0'],[[3,4],'3.0~4.0'],[[4,9],'4.0~ 무거움']]},
- {key:'best',label:'⭐ Best 인원',opts:[1,2,3,4,5,6].map(n=>[n,n+'인'])},
- {key:'rank',label:'🏆 긱순위',opts:[[10,'Top 10'],[50,'Top 50'],[100,'Top 100'],[500,'Top 500'],[1000,'Top 1000']]},
- {key:'hasExp',label:'🧩 확장 보유',opts:[[true,'확장 있음'],[false,'확장 없음']]},
+ {key:'players',label:'👥 플레이 인원',opts:[[null,'상관없음'],[1,'1명'],[2,'2명'],[3,'3명'],[4,'4명'],[5,'5명'],['6+','6명+']]},
+ {key:'best',label:'⭐ 베스트 인원',opts:[[null,'상관없음'],[1,'1명'],[2,'2명'],[3,'3명'],[4,'4명'],[5,'5명'],[6,'6명']]},
+ {key:'weight',label:'⚖️ 웨이트',opts:[[null,'상관없음'],[[0,2],'~2.0 가벼움'],[[2,3],'2.0~3.0'],[[3,4],'3.0~4.0'],[[4,9],'4.0~ 무거움']]},
+ {key:'rank',label:'👑 긱순위',opts:[[null,'상관없음'],[10,'Top 10'],[50,'Top 50'],[100,'Top 100'],[500,'Top 500'],[1000,'Top 1000']]},
+ {key:'hasExp',label:'🧩 확장 보유',opts:[[null,'상관없음'],[true,'확장 있음'],[false,'확장 없음']]},
 ];
 let draft={...filters};
 function renderFilter(){
@@ -277,19 +675,22 @@ function renderFilter(){
     ${g.opts.map(([v,l])=>`<button class="chip ${JSON.stringify(draft[g.key])===JSON.stringify(v)?'on':''}" data-fk="${g.key}" data-fv='${JSON.stringify(v)}'>${l}</button>`).join('')}
   </div></div>`).join('');
   document.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{
-    const v=JSON.parse(b.dataset.fv);
-    draft[b.dataset.fk]=JSON.stringify(draft[b.dataset.fk])===JSON.stringify(v)?null:v;
+    draft[b.dataset.fk]=JSON.parse(b.dataset.fv);
     renderFilter();
   });
 }
 $('#filterBtn').onclick=()=>{draft={...filters};renderFilter();$('#filterBg').classList.add('open');bindClose()};
-$('#filterApply').onclick=()=>{filters={...draft};updateFcount();$('#filterBg').classList.remove('open');render()};
+$('#filterApply').onclick=()=>{filters={...draft};updateFcount();$('#filterBg').classList.remove('open');shown=PAGE;render()};
 $('#filterReset').onclick=()=>{draft={players:null,weight:null,best:null,rank:null,hasExp:null};renderFilter()};
 function updateFcount(){const n=Object.values(filters).filter(v=>v!==null).length;$('#fcount').textContent=n?` (${n})`:''}
-/* stats */
+
+/* ===== 통계 ===== */
+const BAR_COLORS=['#FFD94D','#A8DDB5','#FFB3C2','#B9C8F5','#FFC98A','#C9B8F0','#9AD6E8'];
 function bars(rows){
   const max=Math.max(...rows.map(r=>r[1]),1);
-  return rows.map(([l,n])=>`<div class="bar"><span class="lab">${l}</span><div class="track"><div class="fill" style="width:${n/max*100}%"></div></div><span>${n}개</span></div>`).join('');
+  return rows.map(([l,n],i)=>`<div class="bar"><span class="lab">${l}</span>
+    <div class="track"><div class="fill" style="width:${n/max*100}%;background:${BAR_COLORS[i%BAR_COLORS.length]}"></div></div>
+    <span class="num">${n}개</span></div>`).join('');
 }
 function renderStats(){
   const ws=BASE.filter(d=>d.weight).map(d=>d.weight);
@@ -299,22 +700,26 @@ function renderStats(){
   const wRows=[['~2.0',0,2],['2.0~3.0',2,3],['3.0~4.0',3,4],['4.0~',4,9]].map(([l,a,b])=>[l,BASE.filter(d=>d.weight>=a&&d.weight<b).length]);
   const top=[...BASE].filter(d=>d.rank).sort((a,b)=>a.rank-b.rank).slice(0,10);
   $('#main').innerHTML=`
-   <div class="stats">
-     <div class="stat"><b>${BASE.length}</b><span>본판 보유</span></div>
-     <div class="stat"><b>${EXP.length}</b><span>확장 보유</span></div>
-     <div class="stat"><b>${DATA.length}</b><span>전체</span></div>
-     <div class="stat"><b>${avg}</b><span>평균 웨이트</span></div>
-     <div class="stat"><b>${withExp}</b><span>확장 있는 본판</span></div>
+   <div class="stats-grid">
+     <div class="stat s1"><b>${DATA.length}</b><span>🗂️ 전체</span></div>
+     <div class="stat s2"><b>${BASE.length}</b><span>📚 본판 보유</span></div>
+     <div class="stat s3"><b>${EXP.length}</b><span>🧩 확장 보유</span></div>
+     <div class="stat s4"><b>${avg}</b><span>⚖️ 평균 웨이트</span></div>
+     <div class="stat s5"><b>${withExp}</b><span>🧩 확장 있는 본판</span></div>
    </div>
    <div class="panel"><h3>👥 인원별 플레이 가능 게임 수 (본판)</h3>${bars(pRows)}</div>
    <div class="panel"><h3>⚖️ 웨이트 분포 (본판)</h3>${bars(wRows)}</div>
-   <div class="panel"><h3>🏆 긱순위 Top 10</h3><ul class="top10">
-     ${top.map(d=>`<li data-id="${d.id}"><span class="rk">#${d.rank}</span><img src="${d.cover}" alt=""><span>${esc(d.title)}</span></li>`).join('')}
+   <div class="panel"><h3>👑 긱순위 Top 10</h3><ul class="top10">
+     ${top.map(d=>`<li data-id="${d.id}"><span class="rk">👑 #${d.rank}</span><img src="${d.cover}" alt=""><span>${esc(d.title)}</span><span class="wt">⚖️ ${Number(d.weight).toFixed(2)}</span></li>`).join('')}
    </ul></div>`;
   document.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>openDetail(el.dataset.id));
 }
-/* playground */
-let qScore=0,qTotal=0,quiz=null,vs=null,vsScore=0,vsTotal=0;
+
+/* ===== 놀이터 ===== */
+let activeGame=null;
+let qScore=0,qTotal=0,quiz=null;
+let vs=null,vsScore=0,vsTotal=0;
+let rq=null,rqScore=0,rqTotal=0;
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 function newQuiz(){
   const withCover=DATA.filter(d=>d.cover);
@@ -323,53 +728,105 @@ function newQuiz(){
   quiz={answer,opts:shuffle([answer,...others]),done:false};
 }
 function newVs(){
-  const arr=shuffle(BASE.filter(d=>d.weight));
-  vs={a:arr[0],b:arr[1],done:false};
+  const arr=shuffle(BASE.filter(d=>d.weight&&d.cover));
+  vs={a:arr[0],b:arr[1],done:false,pick:null};
+}
+function newRankQuiz(){
+  const ranked=BASE.filter(d=>d.rank&&d.cover);
+  const answer=ranked[Math.floor(Math.random()*ranked.length)];
+  const fakes=new Set();
+  while(fakes.size<3){
+    const delta=[-160,-90,-45,-18,18,45,90,160,320][Math.floor(Math.random()*9)];
+    const v=answer.rank+delta;
+    if(v>0&&v!==answer.rank)fakes.add(v);
+  }
+  rq={answer,opts:shuffle([answer.rank,...fakes]),done:false,pick:null};
+}
+const GAMES=[
+ {id:'cover',banner:'linear-gradient(135deg,#FFE3C2,#FFD9E3)',emoji:'🖼️',mini:'🎲 🧩',cat:'표지 퀴즈',catBg:'var(--peach)',
+  title:'표지 맞히기',desc:'표지만 보고 어떤 게임인지 맞혀보세요. 책장 속 게임을 얼마나 알고 있나요?'},
+ {id:'vs',banner:'linear-gradient(135deg,#D3E9FB,#CDEEDB)',emoji:'⚖️',mini:'🏋️ 🎯',cat:'대결 퀴즈',catBg:'var(--blue)',
+  title:'웨이트 대결',desc:'두 게임 중 어느 쪽이 더 무거운(어려운) 게임일까요? 감으로 골라보세요.'},
+ {id:'rank',banner:'linear-gradient(135deg,#FFF3C4,#FFE3C2)',emoji:'👑',mini:'🏆 ✨',cat:'순위 퀴즈',catBg:'var(--yellow2)',
+  title:'긱순위 맞히기',desc:'이 게임의 BGG 긱순위는 몇 위일까요? 네 개의 보기 중 골라보세요.'},
+];
+function gameAreaHTML(id){
+  if(id==='cover'){
+    if(!quiz)newQuiz();
+    return `<span class="score">점수 ${qScore} / ${qTotal}</span>
+     <img class="quiz-cover" src="${quiz.answer.cover}" alt="퀴즈 표지">
+     <p class="quiz-q">이 표지의 게임은 무엇일까요?</p>
+     <div class="opts">${quiz.opts.map(o=>`<button class="opt ${quiz.done&&o.id===quiz.answer.id?'right':''}" data-opt="${o.id}">${esc(o.title)}</button>`).join('')}</div>
+     ${quiz.done?'<button class="next-btn" id="nextQuiz">다음 문제 ▶</button>':''}`;
+  }
+  if(id==='vs'){
+    if(!vs)newVs();
+    const cls=side=>vs.done?((side==='a'?vs.a:vs.b).weight>=((side==='a'?vs.b:vs.a).weight)?'right':(vs.pick===side?'wrong':'')):'';
+    return `<span class="score">점수 ${vsScore} / ${vsTotal}</span>
+     <p class="quiz-q" style="margin-top:12px">어느 게임이 더 무거울까요?</p>
+     <div class="vs">
+       <button data-vs="a" class="${cls('a')}"><img src="${vs.a.cover}" alt=""><b>${esc(vs.a.title)}</b></button>
+       <button data-vs="b" class="${cls('b')}"><img src="${vs.b.cover}" alt=""><b>${esc(vs.b.title)}</b></button>
+     </div>
+     ${vs.done?`<p class="vs-msg">${esc(vs.a.title)} ⚖️${Number(vs.a.weight).toFixed(2)} vs ${esc(vs.b.title)} ⚖️${Number(vs.b.weight).toFixed(2)}</p>
+     <button class="next-btn" id="nextVs">다음 대결 ▶</button>`:''}`;
+  }
+  if(id==='rank'){
+    if(!rq)newRankQuiz();
+    return `<span class="score">점수 ${rqScore} / ${rqTotal}</span>
+     <img class="quiz-cover" src="${rq.answer.cover}" alt="퀴즈 표지">
+     <p class="quiz-q">「${esc(rq.answer.title)}」의 긱순위는?</p>
+     <div class="opts">${rq.opts.map(v=>`<button class="opt ${rq.done&&v===rq.answer.rank?'right':rq.done&&v===rq.pick?'wrong':''}" data-rank="${v}">👑 #${v}</button>`).join('')}</div>
+     ${rq.done?'<button class="next-btn" id="nextRank">다음 문제 ▶</button>':''}`;
+  }
+  return '';
 }
 function renderPlay(){
-  if(!quiz)newQuiz(); if(!vs)newVs();
-  $('#main').innerHTML=`
-   <div class="panel quiz"><h3>🖼️ 표지 맞히기 퀴즈</h3>
-     <div class="score">점수 ${qScore} / ${qTotal}</div>
-     <img src="${quiz.answer.cover}" alt="퀴즈 표지">
-     <p style="font-weight:800">이 표지의 게임은 무엇일까요?</p>
-     <div class="opts">${quiz.opts.map(o=>`<button class="opt" data-opt="${o.id}">${esc(o.title)}</button>`).join('')}</div>
-     <button class="primary" id="nextQuiz" style="display:none">다음 문제 ▶</button>
-   </div>
-   <div class="panel quiz"><h3>⚖️ 웨이트 대결</h3>
-     <div class="score">점수 ${vsScore} / ${vsTotal}</div>
-     <p style="font-weight:800;margin-top:6px">어느 게임이 더 무거울까요?</p>
-     <div class="vs">
-       <button data-vs="a"><img src="${vs.a.cover}" alt=""><b>${esc(vs.a.title)}</b></button>
-       <button data-vs="b"><img src="${vs.b.cover}" alt=""><b>${esc(vs.b.title)}</b></button>
+  $('#main').innerHTML=GAMES.map(g=>`
+   <section class="game-card">
+     <div class="game-banner" style="background:${g.banner}"><span class="mini">${g.mini.split(' ')[0]}</span>${g.emoji}<span class="mini">${g.mini.split(' ')[1]}</span></div>
+     <div class="game-body">
+       <span class="pill" style="background:${g.catBg}">${g.cat}</span>
+       <h3>${g.title}</h3><p>${g.desc}</p>
+       <button class="start-btn" data-start="${g.id}">${activeGame===g.id?'접기 ▲':'시작하기 ▶'}</button>
      </div>
-     <p id="vsMsg" style="font-weight:800;margin-top:12px"></p>
-     <button class="primary" id="nextVs" style="display:none">다음 대결 ▶</button>
-   </div>`;
+     ${activeGame===g.id?`<div class="game-area">${gameAreaHTML(g.id)}</div>`:''}
+   </section>`).join('');
+  document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{
+    activeGame=activeGame===b.dataset.start?null:b.dataset.start;
+    renderPlay();
+  });
   document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
     if(quiz.done)return; quiz.done=true; qTotal++;
     const right=b.dataset.opt===quiz.answer.id;
     if(right)qScore++;
-    document.querySelectorAll('[data-opt]').forEach(x=>{
-      if(x.dataset.opt===quiz.answer.id)x.classList.add('right');
-      else if(x===b)x.classList.add('wrong');
-    });
+    renderPlay();
+    document.querySelectorAll('[data-opt]').forEach(x=>{if(x.dataset.opt===b.dataset.opt&&!right)x.classList.add('wrong')});
     toast(right?'🎉 정답이에요!':'아쉬워요! 정답은 '+quiz.answer.title);
-    $('#nextQuiz').style.display='block';
-    document.querySelector('.quiz .score').textContent=`점수 ${qScore} / ${qTotal}`;
   });
-  $('#nextQuiz').onclick=()=>{newQuiz();renderPlay()};
+  const nq=$('#nextQuiz'); if(nq)nq.onclick=()=>{newQuiz();renderPlay()};
   document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{
-    if(vs.done)return; vs.done=true; vsTotal++;
-    const pick=b.dataset.vs==='a'?vs.a:vs.b, other=b.dataset.vs==='a'?vs.b:vs.a;
+    if(vs.done)return; vs.done=true; vs.pick=b.dataset.vs; vsTotal++;
+    const pick=vs.pick==='a'?vs.a:vs.b, other=vs.pick==='a'?vs.b:vs.a;
     const right=pick.weight>=other.weight;
     if(right)vsScore++;
-    $('#vsMsg').textContent=`${right?'🎉 정답!':'아쉬워요!'} ${vs.a.title} ⚖️${Number(vs.a.weight).toFixed(2)} vs ${vs.b.title} ⚖️${Number(vs.b.weight).toFixed(2)}`;
-    $('#nextVs').style.display='block';
+    renderPlay();
+    toast(right?'🎉 정답!':'아쉬워요!');
   });
-  $('#nextVs').onclick=()=>{newVs();renderPlay()};
+  const nv=$('#nextVs'); if(nv)nv.onclick=()=>{newVs();renderPlay()};
+  document.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>{
+    if(rq.done)return; rq.done=true; rq.pick=Number(b.dataset.rank); rqTotal++;
+    const right=rq.pick===rq.answer.rank;
+    if(right)rqScore++;
+    renderPlay();
+    toast(right?'🎉 정답이에요!':`아쉬워요! 정답은 #${rq.answer.rank}`);
+  });
+  const nr=$('#nextRank'); if(nr)nr.onclick=()=>{newRankQuiz();renderPlay()};
 }
+
 render();
+const startGame=new URLSearchParams(location.search).get('game');
+if(startGame)openDetail(startGame);
 </script>
 </body>
 </html>
