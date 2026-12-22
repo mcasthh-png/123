@@ -1147,11 +1147,18 @@ function renderStats(){
     const d=matchGame(p[1]);
     if(d&&topIds.has(d.bgg)&&!playedTop.has(d.bgg))playedTop.set(d.bgg,d);
   });
-  /* 방출한 확장만 있어도 본판은 플레이한 것으로 인정 */
+  /* 방출한 확장만 있어도 본판은 방출·플레이한 것으로 인정
+     (예: 다섯 부족은 TOP100 영문명에 부제가 붙어 있어 접두사 일치만으로는 안 잡힘) */
   RELEASED.forEach(d=>{if(!d.eng||!d.eng.includes(':'))return;
     const head=d.eng.split(':')[0].trim().toLowerCase();
-    const t=BGG_TOP100.find(x=>x.eng.length>10&&x.eng.split(':')[0].trim().toLowerCase()===head&&normName(d.eng).startsWith(normName(x.eng)));
-    if(t&&!playedTop.has(t.bgg))playedTop.set(t.bgg,null);
+    const cands=BGG_TOP100.filter(x=>x.eng.length>10&&x.eng.split(':')[0].trim().toLowerCase()===head);
+    if(!cands.length)return;
+    /* 본판 영문명이 확장명의 접두사인 후보를 우선, 없으면 후보가 하나일 때만 인정 */
+    const t=cands.filter(x=>normName(d.eng).startsWith(normName(x.eng)))
+      .sort((a,b)=>b.eng.length-a.eng.length)[0]||(cands.length===1?cands[0]:null);
+    if(!t)return;
+    if(!ownedTop.has(t.bgg)&&!releasedTop.has(t.bgg))releasedTop.set(t.bgg,null);
+    if(!playedTop.has(t.bgg))playedTop.set(t.bgg,null);
   });
   /* 아컴호러 카드게임 개정판 코어셋은 같은 게임이라 플레이 인정 */
   if(playedTop.has(205637)&&!playedTop.has(359609))playedTop.set(359609,playedTop.get(205637));
@@ -1404,11 +1411,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2450 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2460 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2450';
+  var cur='20261222-2460';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
