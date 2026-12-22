@@ -987,8 +987,11 @@ function renderDiary(){
     const {cover,d}=diaryCover(p[1]);
     const thumb=cover?`<img src="${cover}" alt="" loading="lazy">`:'🎲';
     const vs=[];
-    if(p[2]||p[3])vs.push(`<span class="vs-pill ${p[3]?'win':''}">${p[3]?'👑 ':''}승호${p[2]?' '+esc(p[2]):''}</span>`);
-    if(p[5]||p[4])vs.push(`<span class="vs-pill sun ${p[4]?'win':''}">${p[4]?'👑 ':''}선희${p[5]?' '+esc(p[5]):''}</span>`);
+    /* 협력 승리: 승자 기록이 없고 비고에 '승리'가 있으면 둘 다 진한 색 (승률 계산에는 넣지 않음) */
+    const coopWin=!p[3]&&!p[4]&&(p[7]||'').includes('승리');
+    const shPillWin=p[3]||coopWin, sunPillWin=p[4]||coopWin;
+    if(p[2]||shPillWin)vs.push(`<span class="vs-pill ${shPillWin?'win':''}">${shPillWin?'👑 ':''}승호${p[2]?' '+esc(p[2]):''}</span>`);
+    if(p[5]||sunPillWin)vs.push(`<span class="vs-pill sun ${sunPillWin?'win':''}">${sunPillWin?'👑 ':''}선희${p[5]?' '+esc(p[5]):''}</span>`);
     return `<div class="play ${d?'clickable':''}" data-pkey="${p[0].slice(0,7)}|${normName(p[1])}" ${d?`data-id="${d.id}"`:''}>
       <div class="play-thumb">${thumb}</div>
       <div class="play-info">
@@ -1345,11 +1348,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2300 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2310 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2300';
+  var cur='20261222-2310';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
