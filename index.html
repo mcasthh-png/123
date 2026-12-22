@@ -1229,7 +1229,7 @@ function renderStats(){
      <h3>${ICONS.crown}BGG TOP 100 플레이율</h3>
      <div class="top100-head"><div class="top100-pct">${top100Pct}%</div>
        <button class="link-btn" id="top100Btn">플레이한 게임 ${playedList.length}종 보기</button></div>
-     <p class="cap" style="margin:2px 0 8px;font-weight:800">보유작 ${ownedTop.size} · 방출작 ${releasedTop.size}</p>
+     <p class="cap" style="margin:2px 0 8px;font-weight:800">보유작 ${ownedTop.size} · 방출작 ${releasedTop.size} · 플레이만 ${playedList.filter(t=>!ownedTop.has(t.bgg)&&!releasedTop.has(t.bgg)).length}</p>
      <div class="waffle">${waffle}</div>
      <p class="cap">스크래치 판처럼, 플레이해 본 게임의 순위 칸만 긁어서 표지가 드러나요. 플레이 기록·보유·방출목록 중 하나라도 있으면 플레이한 것으로 쳐요. 표지를 누르면 게임 상세가 열리고, 안 긁힌 칸을 누르면 그 게임 상세가 크게 열려요(플레이율에는 안 들어가요). (2026-12-22 BGG 랭킹 기준)</p>
    </section>
@@ -1404,11 +1404,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2440 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2450 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2440';
+  var cur='20261222-2450';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
