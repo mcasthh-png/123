@@ -1000,7 +1000,7 @@ function renderDiary(){
     g.items.forEach(p=>{const d=matchGame(p[1]);const k=d?d.id:'n:'+normName(p[1]);
       if(!seen.has(k))seen.set(k,{name:p[1],d,count:0});seen.get(k).count++});
     const list=[...seen.values()].sort((a,b)=>b.count-a.count);
-    return `<div class="album"><h4>📸 이 달의 사진첩 <span>${list.length}종</span></h4>
+    return `<div class="album"><h4>📸 이 달의 플레이 게임 <span>${list.length}종</span></h4>
      <div class="album-grid">${list.map(x=>`
       <button class="album-item" ${x.d?`data-id="${x.d.id}"`:`data-scroll="${g.key}|${normName(x.name)}"`} title="${esc(x.name)} ${x.count}판">
         <span class="album-cover">${x.d&&x.d.cover?`<img src="${x.d.cover}" alt="${esc(x.name)} 표지" loading="lazy">`:'🎲'}${x.count>1?`<span class="album-cnt">×${x.count}</span>`:''}</span>
