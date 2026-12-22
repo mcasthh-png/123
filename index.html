@@ -1105,7 +1105,7 @@ const BGG_TOP100=[{"rank":1,"eng":"Brass: Birmingham","bgg":224517,"cover":"http
 /* 일기/방출 한국어 게임명 → BGG ID (TOP 100 매칭용) */
 const TOP100_ALIAS={'글룸헤이븐':174430,'듄임페리움':316554,'테라포밍마스':167791,'가이아프로젝트':220308,'반지의제왕듀얼':421006,'세븐원더스듀얼':173346,'7원더스대결':173346,'오딘을위하여':177736,'클랭크레거시':266507,'스카이팀':373106,'헤게모니':321608,'클랭크카타콤':365717,'마블챔피언스카드게임':285774,'푸드체인거물':175914,'팬데믹레거시시즌0':314040,'캐스캐디아':295947,'그랜드오스트리아호텔':182874,'광기의저택':205059,'레이스포더갤럭시':28143,'스페이스크루':284083,'사이드':169786,'버건디의성se':84876,'버건디의성':84876};
 /* 사용자가 플레이했다고 확인한 TOP100 게임 (플레이 기록에 없어 수동 인정, 플레이만 분류) */
-const MANUAL_PLAYED_TOP100=[199792,125153,3076,221107]; /* 에버델, 갤러리스트, 푸에르토리코, 팬데믹 레거시: 시즌 2 */
+const MANUAL_PLAYED_TOP100=[199792,125153,3076,221107,244521]; /* 에버델, 갤러리스트, 푸에르토리코, 팬데믹 레거시: 시즌 2 */
 /* ===== 통계 (예시 구성) ===== */
 let statsScope='all', designerExpanded=false;
 const scopeData=()=>statsScope==='base'?BASE:statsScope==='exp'?EXP:DATA;
@@ -1415,11 +1415,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2470 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2480 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2470';
+  var cur='20261222-2480';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
