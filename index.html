@@ -1024,7 +1024,7 @@ function renderDiary(){
       if(!seen.has(k))seen.set(k,{name:p[1],d,cover,count:0});seen.get(k).count++});
     const list=[...seen.values()].sort((a,b)=>b.count-a.count);
     const open=diaryOpenMonths.has(g.key);
-    return `<div class="album" data-album="${g.key}"><h4>📸 이 달의 플레이 게임 <span>${list.length}종</span><button class="album-toggle" data-month-toggle="${g.key}" aria-expanded="${open}">${open?'접기 ▴':'상세 보기 ▾'}</button></h4>
+    return `<div class="album" data-album="${g.key}"><h4>📸 이 달의 플레이 게임 <span>${list.length}종</span></h4>
      <div class="album-grid">${list.map(x=>`
       <button class="album-item" ${x.d?`data-id="${x.d.id}"`:`data-scroll="${g.key}|${normName(x.name)}"`} title="${esc(x.name)} ${x.count}판">
         <span class="album-cover">${x.cover?`<img src="${x.cover}" alt="${esc(x.name)} 표지" loading="lazy">`:'🎲'}${x.count>1?`<span class="album-cnt">×${x.count}</span>`:''}</span>
@@ -1382,11 +1382,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2400 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2410 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2400';
+  var cur='20261222-2410';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
