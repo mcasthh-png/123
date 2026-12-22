@@ -669,7 +669,7 @@ const TABS=[
  {id:'exp',label:'확장',ico:'exp',count:EXP.length},
  {id:'all',label:'전체',ico:'all',count:DATA.length},
  {id:'sell',label:'방출목록',ico:'sell',count:0},
- {id:'noplay',label:'플레이 희망작',ico:'noplay',count:0},
+ {id:'noplay',label:'플레이 대기중',ico:'noplay',count:0},
  {id:'diary',label:'게임 일기',ico:'diary',count:PLAYLOG.length},
  {id:'stats',label:'통계',ico:'stats',count:null},
  {id:'play',label:'놀이터',ico:'play',count:null},
@@ -946,7 +946,7 @@ function matchGame(name){
 }
 const diaryMatched=PLAYLOG.filter(p=>matchGame(p[1])).length;
 
-/* 플레이 희망작: 웨이트 2.05 이상 본판 중 마지막 플레이가 오래된 순 50개
+/* 플레이 대기중: 웨이트 2.05 이상 본판 중 마지막 플레이가 오래된 순 50개
    (한 번도 안 한 게임이 가장 먼저, 확장명으로 기록된 플레이도 본판 플레이로 인정) */
 const LAST_PLAY={};
 PLAYLOG.forEach(p=>{const d=matchGame(p[1]);if(!d)return;
@@ -1284,11 +1284,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2228 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2230 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2228';
+  var cur='20261222-2230';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
