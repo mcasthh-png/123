@@ -971,8 +971,8 @@ function renderDiary(){
    <div class="diary-summary">
      <div class="stat s1"><b>${total.toLocaleString()}판</b><span>🎲 총 플레이</span></div>
      <div class="stat s2"><b>${fmtD(first).slice(2)} ~ ${fmtD(last).slice(2)}</b><span>📅 기록 기간</span></div>
-     <div class="stat s3"><b>👑 ${shWin}승</b><span>승호 승</span></div>
-     <div class="stat s4"><b>👑 ${sunWin}승</b><span>선희 승</span></div>
+     <div class="stat s3"><b>👑 ${shWin}승 · ${(shWin/(shWin+sunWin)*100).toFixed(1)}%</b><span>승호 승 · 승률</span></div>
+     <div class="stat s4"><b>👑 ${sunWin}승 · ${(sunWin/(shWin+sunWin)*100).toFixed(1)}%</b><span>선희 승 · 승률</span></div>
      <div class="stat s5"><b>${hours.toLocaleString()}시간</b><span>⏱️ 총 플레이 시간</span></div>
      <div class="stat s2"><b>${Object.keys(counts).length}종</b><span>🗂️ 플레이한 게임</span></div>
    </div>
