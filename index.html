@@ -233,13 +233,18 @@ h1.logo-title span.sp{width:.32em}
 .year-chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
 .year-chip{background:#fff;border:var(--bd);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);font-weight:900;font-size:14px;padding:9px 16px;min-height:44px}
 .year-chip.on{background:var(--yellow)}
-.month-head{display:flex;align-items:center;gap:10px;margin:22px 2px 12px}
+.month-head{display:flex;align-items:center;gap:10px;margin:22px 2px 12px;cursor:pointer}
+.month-toggle,.album-toggle{flex:none;background:var(--yellow);border:2px solid var(--ink);border-radius:999px;box-shadow:2px 2px 0 var(--ink);font:inherit;font-size:12.5px;font-weight:900;padding:5px 12px;min-height:32px;cursor:pointer;color:var(--ink)}
+.month-toggle:active,.album-toggle:active{transform:translate(1.5px,1.5px);box-shadow:.5px .5px 0 var(--ink)}
+.month-detail{display:none;margin-bottom:18px}
+.month-block.open .month-detail{display:block}
 .month-head h3{font-size:20px;font-weight:900}
 .month-head .mcnt{background:var(--ink);color:#fff;border-radius:999px;font-size:12px;font-weight:900;padding:3px 10px}
 .month-head::after{content:'';flex:1;border-top:3px dashed #E3C896}
 .diary-list{display:flex;flex-direction:column;gap:11px}
-.album{background:#fff;border:var(--bd);border-radius:20px;box-shadow:var(--shadow-sm);padding:14px 14px 12px;margin-bottom:14px}
-.album h4{font-size:16px;font-weight:900;margin-bottom:11px}
+.album{cursor:pointer;background:#fff;border:var(--bd);border-radius:20px;box-shadow:var(--shadow-sm);padding:14px 14px 12px;margin-bottom:14px}
+.album h4{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;margin-bottom:11px}
+.album h4 .album-toggle{margin-left:auto}
 .album h4 span{color:var(--muted);font-size:13px}
 .album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:11px}
 .album-item{background:none;border:none;padding:0;cursor:pointer;text-align:center;font:inherit}
@@ -937,6 +942,7 @@ function bars(rows){
 
 /* ===== 게임 일기 ===== */
 let diaryYear='all', diaryMonths=3;
+const diaryOpenMonths=new Set(); /* 펼쳐진 달 (YYYY-MM) */
 const normName=s=>String(s||'').toLowerCase().replace(/[^0-9a-z가-힣]/g,'');
 const DIARY_ALIAS={
  '히트':'히트질주의열기','르아브르':'르아브르컴플리트에디션','위대한로렌초':'위대한로렌초마스터에디션',
@@ -1017,7 +1023,8 @@ function renderDiary(){
     g.items.forEach(p=>{const {cover,d}=diaryCover(p[1]);const k=d?d.id:(cover?'c:'+cover:'n:'+normName(p[1]));
       if(!seen.has(k))seen.set(k,{name:p[1],d,cover,count:0});seen.get(k).count++});
     const list=[...seen.values()].sort((a,b)=>b.count-a.count);
-    return `<div class="album"><h4>📸 이 달의 플레이 게임 <span>${list.length}종</span></h4>
+    const open=diaryOpenMonths.has(g.key);
+    return `<div class="album" data-album="${g.key}"><h4>📸 이 달의 플레이 게임 <span>${list.length}종</span><button class="album-toggle" data-month-toggle="${g.key}" aria-expanded="${open}">${open?'접기 ▴':'상세 보기 ▾'}</button></h4>
      <div class="album-grid">${list.map(x=>`
       <button class="album-item" ${x.d?`data-id="${x.d.id}"`:`data-scroll="${g.key}|${normName(x.name)}"`} title="${esc(x.name)} ${x.count}판">
         <span class="album-cover">${x.cover?`<img src="${x.cover}" alt="${esc(x.name)} 표지" loading="lazy">`:'🎲'}${x.count>1?`<span class="album-cnt">×${x.count}</span>`:''}</span>
@@ -1039,16 +1046,34 @@ function renderDiary(){
      <button class="year-chip ${diaryYear==='all'?'on':''}" data-year="all">전체</button>
      ${years.map(y=>`<button class="year-chip ${diaryYear===y?'on':''}" data-year="${y}">${y}년</button>`).join('')}
    </div>
-   ${shownMonths.map(g=>`
-     <div class="month-head"><h3>${g.key.slice(0,4)}년 ${Number(g.key.slice(5))}월</h3><span class="mcnt">${g.items.length}판</span></div>
+   ${shownMonths.map(g=>{const open=diaryOpenMonths.has(g.key);return `
+     <section class="month-block ${open?'open':''}" data-month="${g.key}">
+     <div class="month-head" data-month-head="${g.key}"><h3>${g.key.slice(0,4)}년 ${Number(g.key.slice(5))}월</h3><span class="mcnt">${g.items.length}판</span><button class="month-toggle" data-month-toggle="${g.key}" aria-expanded="${open}">${open?'접기 ▴':'상세 보기 ▾'}</button></div>
      ${albumHTML(g)}
-     <div class="diary-list">${g.items.map(playHTML).join('')}</div>`).join('')}
+     <div class="month-detail"><div class="diary-list">${g.items.map(playHTML).join('')}</div></div>
+     </section>`}).join('')}
    ${remainMonths>0?`<div class="more-wrap"><button class="more-btn" id="diaryMore">이전 달 더 보기 (남은 ${remainMonths}개월) 👇</button></div>`:''}`;
   document.querySelectorAll('[data-year]').forEach(b=>b.onclick=()=>{diaryYear=b.dataset.year;diaryMonths=3;renderDiary()});
-  document.querySelectorAll('.play[data-id],.album-item[data-id]').forEach(el=>el.onclick=()=>openDetail(el.dataset.id));
-  document.querySelectorAll('.album-item[data-scroll]').forEach(el=>el.onclick=()=>{
+  const setMonthOpen=(key,open)=>{
+    if(open)diaryOpenMonths.add(key);else diaryOpenMonths.delete(key);
+    const block=document.querySelector(`.month-block[data-month="${key}"]`);
+    if(block)block.classList.toggle('open',open);
+    document.querySelectorAll(`[data-month-toggle="${key}"]`).forEach(b=>{
+      b.textContent=open?'접기 ▴':'상세 보기 ▾';b.setAttribute('aria-expanded',open)});
+  };
+  const toggleMonth=key=>setMonthOpen(key,!diaryOpenMonths.has(key));
+  document.querySelectorAll('[data-month-toggle]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleMonth(b.dataset.monthToggle)});
+  document.querySelectorAll('[data-month-head]').forEach(el=>el.onclick=()=>toggleMonth(el.dataset.monthHead));
+  document.querySelectorAll('.album[data-album]').forEach(el=>el.onclick=e=>{
+    if(e.target.closest('.album-item'))return; /* 표지 클릭은 상세 모달/스크롤 전용 */
+    toggleMonth(el.dataset.album);
+  });
+  document.querySelectorAll('.play[data-id],.album-item[data-id]').forEach(el=>el.onclick=e=>{e.stopPropagation();openDetail(el.dataset.id)});
+  document.querySelectorAll('.album-item[data-scroll]').forEach(el=>el.onclick=e=>{
+    e.stopPropagation();
+    setMonthOpen(el.dataset.scroll.split('|')[0],true); /* 접힌 달이면 먼저 펼침 */
     const t=document.querySelector(`.play[data-pkey="${el.dataset.scroll}"]`);
-    if(t)t.scrollIntoView({behavior:'smooth',block:'center'});
+    if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'center'}),60);
   });
   const mb=$('#diaryMore');
   if(mb)mb.onclick=()=>{diaryMonths+=3;renderDiary()};
@@ -1357,11 +1382,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2390 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2400 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2390';
+  var cur='20261222-2400';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
