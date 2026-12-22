@@ -878,7 +878,7 @@ function openDetail(id){
 }
 /* TOP 100 안 해본 게임 한글명 */
 const TOP100_KO={161936:'팬데믹 레거시: 시즌 1',233078:'트와일라잇 임페리움 4판',338960:'슬레이 더 스파이어',182028:'쓰루 디 에이지스',295770:'프로스트헤이븐',28720:'브라스: 랭커셔',246900:'이클립스: 두 번째 여명',167355:'네메시스',237182:'루트',120677:'테라 미스티카',192135:'투 매니 본즈',96848:'메이지 나이트',521:'크로키놀',199792:'에버델',247763:'언더워터 시티즈',253344:'크툴루: 죽음마저 죽으리니',256960:'팍스 파미르 2판',383179:'혁신의 시대',3076:'푸에르토리코',31260:'아그리콜라',240980:'블러드 온 더 클락타워',251661:'오스스원',170216:'블러드 레이지',161533:'리스보아',337627:'보이드폴',221107:'팬데믹 레거시: 시즌 2',2651:'파워 그리드',126163:'촐킨: 마야 달력',216132:'칼레도니아의 씨족들',255984:'슬리핑 갓즈',244521:'돌팔이 약장수',266810:'서쪽 왕국의 성기사',124742:'안드로이드: 넷러너',200680:'아그리콜라 개정판',125153:'갤러리스트',164153:'스타워즈: 임페리얼 어썰트',276025:'마라카이보',277659:'파이널 걸',209010:'메크 대 미니언',391137:'갤럭틱 크루즈',55690:'킹덤 데스: 몬스터',157354:'다섯 부족'};
-function openTop100Detail(rank){
+function openTop100Detail(rank,status){
   const t=BGG_TOP100.find(x=>x.rank===rank); if(!t)return;
   const known=DATA.find(d=>d.bgg===t.bgg)||RELEASED.find(d=>d.bgg===t.bgg);
   const ko=(known&&known.title)||TOP100_KO[t.bgg]||'';
@@ -887,7 +887,7 @@ function openTop100Detail(rank){
     ${coverPanel({cover:t.cover,title:title,rank:t.rank},'detail-cover')}
     <h2 class="detail-title">${esc(title)}</h2>
     ${ko?`<div class="eng">${esc(t.eng)}</div>`:''}
-    <div class="badges detail-badges"><span class="pill" style="background:#DCE8F5">🙈 아직 안 해본 게임이에요</span></div>
+    <div class="badges detail-badges">${status==='playonly'?'<span class="pill" style="background:#FFF0B8">🎲 플레이만 한 게임이에요</span>':'<span class="pill" style="background:#DCE8F5">🙈 아직 안 해본 게임이에요</span>'}</div>
     <div class="spec"><div><b>#${t.rank}</b><span>👑 BGG 순위</span></div></div>
     <div class="detail-btns">
       <a href="https://boardgamegeek.com/boardgame/${t.bgg}" target="_blank" rel="noopener">🎲 BGG에서 보기</a>
@@ -1105,7 +1105,7 @@ const BGG_TOP100=[{"rank":1,"eng":"Brass: Birmingham","bgg":224517,"cover":"http
 /* 일기/방출 한국어 게임명 → BGG ID (TOP 100 매칭용) */
 const TOP100_ALIAS={'글룸헤이븐':174430,'듄임페리움':316554,'테라포밍마스':167791,'가이아프로젝트':220308,'반지의제왕듀얼':421006,'세븐원더스듀얼':173346,'7원더스대결':173346,'오딘을위하여':177736,'클랭크레거시':266507,'스카이팀':373106,'헤게모니':321608,'클랭크카타콤':365717,'마블챔피언스카드게임':285774,'푸드체인거물':175914,'팬데믹레거시시즌0':314040,'캐스캐디아':295947,'그랜드오스트리아호텔':182874,'광기의저택':205059,'레이스포더갤럭시':28143,'스페이스크루':284083,'사이드':169786,'버건디의성se':84876,'버건디의성':84876};
 /* 사용자가 플레이했다고 확인한 TOP100 게임 (플레이 기록에 없어 수동 인정, 플레이만 분류) */
-const MANUAL_PLAYED_TOP100=[199792,125153,3076,221107,244521]; /* 에버델, 갤러리스트, 푸에르토리코, 팬데믹 레거시: 시즌 2 */
+const MANUAL_PLAYED_TOP100=[199792,125153,3076,221107,244521,161936,521,31260,200680]; /* 에버델, 갤러리스트, 푸에르토리코, 팬데믹 레거시: 시즌 2, 돌팔이 약장수, 팬데믹 레거시: 시즌 1, 크로키놀, 아그리콜라(개정판 포함) */
 /* ===== 통계 (예시 구성) ===== */
 let statsScope='all', designerExpanded=false;
 const scopeData=()=>statsScope==='base'?BASE:statsScope==='exp'?EXP:DATA;
@@ -1115,6 +1115,9 @@ function openListModal(title,rowsHTML){
   $('#listBg').classList.add('open'); bindClose();
   document.querySelectorAll('#listModal [data-id]').forEach(el=>el.onclick=()=>{
     $('#listBg').classList.remove('open'); openDetail(el.dataset.id);
+  });
+  document.querySelectorAll('#listModal [data-top100-played]').forEach(el=>el.onclick=()=>{
+    $('#listBg').classList.remove('open'); openTop100Detail(Number(el.dataset.top100Played),'playonly');
   });
 }
 const gameRow=(d,left,sub)=>`<div class="list-row" data-id="${d.id}">${left||''}
@@ -1173,7 +1176,7 @@ function renderStats(){
     const label=g?g.title:t.eng;
     if(!played)return `<i class="off" data-top100="${t.rank}" title="${t.rank}위 · 아직 안 해봄 · 누르면 상세가 열려요"><span class="rk">${t.rank}</span></i>`;
     const cover=(g&&g.cover)||t.cover;
-    return `<i class="on"${g?` data-waffle-id="${g.id}"`:''} title="${t.rank}위 · ${esc(label)} · 플레이함">`+
+    return `<i class="on"${g?` data-waffle-id="${g.id}"`:` data-top100-played="${t.rank}"`} title="${t.rank}위 · ${esc(label)} · ${g?'플레이함':'플레이만 · 누르면 상세가 열려요'}">`+
       (cover?`<img src="${esc(cover)}" alt="${esc(label)} 표지" loading="lazy">`:'')+
       `<span class="rk">${t.rank}</span></i>`}).join('');
   /* 연도별 플레이 */
@@ -1242,7 +1245,7 @@ function renderStats(){
        <button class="link-btn" id="top100Btn">플레이한 게임 ${playedList.length}종 보기</button></div>
      <p class="cap" style="margin:2px 0 8px;font-weight:800">보유작 ${ownedTop.size} · 방출작 ${releasedTop.size} · 플레이만 ${playedList.filter(t=>!ownedTop.has(t.bgg)&&!releasedTop.has(t.bgg)).length}</p>
      <div class="waffle">${waffle}</div>
-     <p class="cap">스크래치 판처럼, 플레이해 본 게임의 순위 칸만 긁어서 표지가 드러나요. 플레이 기록·보유·방출목록 중 하나라도 있으면 플레이한 것으로 쳐요. 표지를 누르면 게임 상세가 열리고, 안 긁힌 칸을 누르면 그 게임 상세가 크게 열려요(플레이율에는 안 들어가요). (2026-12-22 BGG 랭킹 기준)</p>
+     <p class="cap">스크래치 판처럼, 플레이해 본 게임의 순위 칸만 긁어서 표지가 드러나요. 플레이 기록·보유·방출목록 중 하나라도 있으면 플레이한 것으로 쳐요. 표지를 누르면 게임 상세가 열리고, 플레이만 한 게임과 안 긁힌 칸도 누르면 그 게임 상세가 크게 열려요(안 긁힌 칸은 플레이율에 안 들어가요). (2026-12-22 BGG 랭킹 기준)</p>
    </section>
 
    <section class="stat-card">
@@ -1278,11 +1281,12 @@ function renderStats(){
   });
   document.querySelectorAll('[data-waffle-id]').forEach(el=>el.onclick=()=>openDetail(el.dataset.waffleId));
   document.querySelectorAll('[data-top100]').forEach(el=>el.onclick=()=>openTop100Detail(Number(el.dataset.top100)));
+  document.querySelectorAll('[data-top100-played]').forEach(el=>el.onclick=()=>openTop100Detail(Number(el.dataset.top100Played),'playonly'));
   $('#top100Btn').onclick=()=>openListModal('BGG TOP 100 플레이한 게임',
     playedList.map(t=>{const g=playedTop.get(t.bgg);
       const src=ownedTop.has(t.bgg)?'보유 중':releasedTop.has(t.bgg)?'방출':'플레이 기록';
       const cover=(g&&g.cover)||t.cover;
-      return `<div class="list-row"${g?` data-id="${g.id}"`:''}><span class="rk">${t.rank}</span>`+
+      return `<div class="list-row"${g?` data-id="${g.id}"`:` data-top100-played="${t.rank}" style="cursor:pointer"`}><span class="rk">${t.rank}</span>`+
         (cover?`<img src="${esc(cover)}" alt="" loading="lazy">`:'')+
         `<span>${esc(g?g.title:t.eng)}</span><span class="sub">BGG 순위 ${t.rank}위 · ${src}</span></div>`}).join(''));
   document.querySelectorAll('[data-bin]').forEach(b=>b.onclick=()=>{
@@ -1415,11 +1419,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261222-2480 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261222-2490 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261222-2480';
+  var cur='20261222-2490';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
