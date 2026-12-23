@@ -1490,7 +1490,7 @@ function tierAreaHTML(owner){
       <button class="tier-save" id="tierSaveImg-${owner}">🖼️ 이미지로 저장</button>
       <button class="tier-reset" id="tierReset-${owner}">초기화</button>
     </div>
-    <p class="tier-hint">배치 ${placed} / ${BASE.length}종 · 게임을 탭해서 고른 뒤 티어(S~D)를 탭하면 배치돼요. 드래그해서 옮길 수도 있고, 배치한 게임을 골라 아래 풀을 탭하면 빼낼 수 있어요. 배치는 자동 저장되고, 💾 저장 버튼으로도 저장할 수 있어요. 다시 접속해도 그대로 남아요. 구글시트와 연동돼 있어 다른 기기에서도 불러올 수 있어요.${sel?`<br>선택 중: <b>${esc(sel.title)}</b>` : ''}</p>
+    <p class="tier-hint">배치 ${placed} / ${BASE.length}종 · 게임을 탭해서 고른 뒤 티어(S~D)를 탭하면 배치돼요. 드래그해서 옮길 수도 있고, 배치한 게임을 골라 아래 풀을 탭하면 빼낼 수 있어요. 배치는 자동 저장되고, 💾 저장 버튼으로도 저장할 수 있어요. 다시 접속해도 그대로 남아요.${sel?`<br>선택 중: <b>${esc(sel.title)}</b>` : ''}</p>
     ${rows}
     <div class="tier-pool-head">📦 미배치 게임 <span class="cnt">${BASE.length-placed}종</span></div>
     <div class="tier-pool" id="tierPool-${owner}" data-tier-owner="${owner}" data-tier-zone="">${tierPoolHTML(owner)}</div>
@@ -1775,11 +1775,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1025 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-1026 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1025';
+  var cur='20261223-1026';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
