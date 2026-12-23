@@ -1562,36 +1562,84 @@ const tierImgCache={};
 function tierLoadImg(url){
   if(!url)return Promise.resolve(null);
   if(tierImgCache[url])return tierImgCache[url];
-  const big=url.replace(/fit-in\/\d+x\d+\//,'fit-in/900x1100/');
-  const tries=[
-    'https://images.weserv.nl/?url='+encodeURIComponent(big.replace(/^https?:\/\//,''))+'&w=700&q=92',
-    'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https?:\/\//,''))+'&w=500&q=88',
-    big,url];
-  tierImgCache[url]=new Promise(resolve=>{
+  // BGG 표지 URL은 서명된 주소라 fit-in 크기를 바꾸면 404가 됩니다.
+  // 원본 주소를 그대로 프록시에 넘기고, 프록시에서 가벼운 JPEG로 변환합니다.
+  const bare=url.replace(/^https?:\/\//,'');
+  const proxy=(w,q)=>'https://images.weserv.nl/?url='+encodeURIComponent(bare)+'&w='+w+'&q='+q+'&output=jpg';
+  const tries=[proxy(360,85),proxy(300,82),proxy(480,88),url];
+  const promise=new Promise(resolve=>{
     let i=0;
     const attempt=()=>{
       if(i>=tries.length)return resolve(null);
-      const img=new Image(); img.crossOrigin='anonymous';
+      const img=new Image(); img.crossOrigin='anonymous'; img.decoding='async';
       let settled=false;
-      const timer=setTimeout(()=>{if(settled)return;settled=true;i++;attempt();},7000);
-      img.onload=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve(img);};
-      img.onerror=()=>{if(settled)return;settled=true;clearTimeout(timer);i++;attempt();};
+      const next=()=>{if(settled)return;settled=true;clearTimeout(timer);i++;attempt();};
+      const timer=setTimeout(next,10000);
+      img.onload=()=>{
+        if(settled)return;
+        if(!img.naturalWidth||!img.naturalHeight)return next();
+        settled=true;clearTimeout(timer);resolve(img);
+      };
+      img.onerror=next;
       img.src=tries[i];
     };
     attempt();
   });
-  return tierImgCache[url];
+  tierImgCache[url]=promise;
+  // 실패한 표지는 캐시에 남기지 않아 다음 저장 때 다시 시도합니다.
+  promise.then(img=>{if(!img&&tierImgCache[url]===promise)delete tierImgCache[url];});
+  return promise;
 }
-async function tierLoadImgs(items){
-  const imgs={}; let idx=0;
-  async function worker(){
-    while(idx<items.length){
-      const d=items[idx++];
-      try{imgs[d.id]=await tierLoadImg(d.cover);}catch(e){imgs[d.id]=null;}
+async function tierLoadImgs(items,onProgress){
+  const imgs={};
+  let done=0;
+  async function loadList(list){
+    let idx=0;
+    async function worker(){
+      while(idx<list.length){
+        const d=list[idx++];
+        try{imgs[d.id]=await tierLoadImg(d.cover);}catch(e){imgs[d.id]=null;}
+        if(onProgress)onProgress(++done,items.length);
+      }
     }
+    await Promise.all(Array.from({length:Math.min(4,list.length)},worker));
   }
-  await Promise.all(Array.from({length:Math.min(6,items.length)},worker));
+  await loadList(items);
+  const failed=items.filter(d=>!imgs[d.id]);
+  if(failed.length){
+    // 일시적인 프록시 오류에 대비해 실패한 표지만 한 번 더 불러옵니다.
+    await new Promise(r=>setTimeout(r,600));
+    await loadList(failed);
+  }
   return imgs;
+}
+function tierCanvasBlob(canvas,type,quality){
+  return new Promise(resolve=>{
+    try{canvas.toBlob(blob=>resolve(blob&&blob.size>10000?blob:null),type,quality);}
+    catch(e){resolve(null);}
+  });
+}
+async function tierExportBlob(canvas){
+  const attempts=[
+    {scale:1,type:'image/jpeg',quality:.92},
+    {scale:.8,type:'image/jpeg',quality:.88},
+    {scale:.62,type:'image/jpeg',quality:.84},
+    {scale:.5,type:'image/jpeg',quality:.8}
+  ];
+  for(const a of attempts){
+    let target=canvas;
+    if(a.scale!==1){
+      target=document.createElement('canvas');
+      target.width=Math.max(1,Math.round(canvas.width*a.scale));
+      target.height=Math.max(1,Math.round(canvas.height*a.scale));
+      const tctx=target.getContext('2d');
+      tctx.fillStyle='#FFF6E3';tctx.fillRect(0,0,target.width,target.height);
+      tctx.drawImage(canvas,0,0,target.width,target.height);
+    }
+    const blob=await tierCanvasBlob(target,a.type,a.quality);
+    if(blob)return blob;
+  }
+  return null;
 }
 function tierRoundRect(ctx,x,y,w,h,r){
   ctx.beginPath();
@@ -1616,7 +1664,8 @@ async function tierSaveImage(owner,btn){
   if(!placed.length){toast('먼저 게임을 티어에 배치해주세요');return;}
   btn.disabled=true; const old=btn.textContent; btn.textContent='이미지 만드는 중…';
   try{
-    const imgs=await tierLoadImgs(placed);
+    const imgs=await tierLoadImgs(placed,(done,total)=>{btn.textContent=`표지 불러오는 중 ${done}/${total}…`;});
+    btn.textContent='이미지 만드는 중…';
     const W=1500,PAD=52,LABEL=120,GAP=16,TILE_W=140,TILE_H=178;
     const cols=Math.floor((W-PAD*2-LABEL-GAP)/(TILE_W+GAP));
     const rows=TIERS.map(t=>{
@@ -1626,7 +1675,7 @@ async function tierSaveImage(owner,btn){
     });
     const HEAD=150,FOOT=64;
     const H=HEAD+rows.reduce((s,r)=>s+r.h+GAP,0)-GAP+FOOT;
-    const scale=3,canvas=document.createElement('canvas');
+    const scale=1.6,canvas=document.createElement('canvas'); // 2400px 폭: 모바일 공유·카톡 전송에 안정적인 크기
     canvas.width=W*scale;canvas.height=H*scale;
     const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
     ctx.fillStyle='#FFF6E3';ctx.fillRect(0,0,W,H);
@@ -1679,10 +1728,10 @@ async function tierSaveImage(owner,btn){
     }
     ctx.fillStyle='#7A5C3E';ctx.font=`700 21px ${round}`;
     ctx.fillText('SHSH의 책장 · mcasthh-png.github.io/123',W/2,H-26);
-    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
-    if(!blob)throw new Error('blob');
-    const fname=`shsh-tierlist-${owner}-${dateStr.replace(/\./g,'')}.png`;
-    const file=new File([blob],fname,{type:'image/png'});
+    const blob=await tierExportBlob(canvas);
+    if(!blob)throw new Error('이미지 파일을 만들지 못했어요');
+    const fname=`shsh-tierlist-${owner}-${dateStr.replace(/\./g,'')}.jpg`;
+    const file=new File([blob],fname,{type:'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){
       await navigator.share({files:[file],title:`${ownerName} 티어리스트`});
       toast('이미지를 공유/저장했어요 🎉');
@@ -1854,11 +1903,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1635 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-1642 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1635';
+  var cur='20261223-1642';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
