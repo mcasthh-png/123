@@ -1423,21 +1423,35 @@ function tierRows(owner){
 }
 function tierPw(){try{return sessionStorage.getItem('shsh-tier-pw')||''}catch(e){return ''}}
 async function tierPush(owner){
-  const url=tierApiUrl(); if(!url)return false;
-  const pw=tierPw(); if(!pw)return false;
+  let url=(tierApiUrl()||'').trim(); if(!url)return {ok:false,error:'연동 URL이 없어요'};
+  const pw=tierPw(); if(!pw)return {ok:false,error:'비밀번호가 없어요'};
+  if(/\/dev(\?|$)/.test(url))return {ok:false,error:'URL이 /dev예요. 배포 URL(.../exec)을 입력하세요'};
   try{
-    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    const res=await fetch(url,{method:'POST',redirect:'follow',credentials:'omit',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({owner:TIER_OWNERS[owner].name,rows:tierRows(owner),password:pw})});
-    const j=await res.json();
-    if(j&&j.error==='bad password'){try{sessionStorage.removeItem('shsh-tier-pw')}catch(e){} return 'badpw';}
-    return !!(j&&j.ok);
-  }catch(e){return false}
+    const text=await res.text();
+    let j=null; try{j=JSON.parse(text)}catch(e){}
+    if(!j){
+      console.warn('[tier] non-JSON response',res.status,text.slice(0,300));
+      if(/accounts\.google\.com|로그인|Sign in/i.test(text))
+        return {ok:false,error:'웹앱 액세스 권한이 \'모든 사용자\'가 아니에요 (로그인 페이지 반환)'};
+      return {ok:false,error:'서버 응답을 읽지 못했어요 (HTTP '+res.status+')'};
+    }
+    if(j.error==='bad password'){try{sessionStorage.removeItem('shsh-tier-pw')}catch(e){} return {ok:false,badpw:true,error:'비밀번호가 틀렸어요'};}
+    if(j.ok)return {ok:true};
+    console.warn('[tier] push failed',j);
+    return {ok:false,error:'서버 오류: '+(j.error||'알 수 없음')};
+  }catch(e){
+    console.warn('[tier] push network error',e);
+    return {ok:false,error:'네트워크 오류: '+(e&&e.message||e)};
+  }
 }
 async function tierPull(){
   const url=tierApiUrl(); if(!url||tierLoaded)return;
   tierLoaded=true;
   try{
-    const res=await fetch(url); const j=await res.json();
+    const res=await fetch(url,{redirect:'follow',credentials:'omit'}); const _t=await res.text(); let j=null; try{j=JSON.parse(_t)}catch(e){console.warn('[tier] pull non-JSON',res.status,_t.slice(0,300))}
     if(!j||!j.ok||!Array.isArray(j.rows))return;
     const byTitle={}; BASE.forEach(d=>byTitle[d.title]=d.id);
     const maps={csh:{},nsh:{}};
@@ -1631,8 +1645,8 @@ function bindTier(owner){
       }
       toast('구글시트에 저장 중…');
       const pushed=await tierPush(owner);
-      if(pushed===true)tierDirty[owner]=false;
-      toast(pushed===true?TIER_OWNERS[owner].name+' 티어리스트를 구글시트에 저장했어요 📋':pushed==='badpw'?'비밀번호가 틀렸어요':'시트 저장에 실패했어요. 이 기기에는 저장됐어요');
+      if(pushed.ok)tierDirty[owner]=false;
+      toast(pushed.ok?TIER_OWNERS[owner].name+' 티어리스트를 구글시트에 저장했어요 📋':'시트 저장 실패: '+pushed.error+' (이 기기에는 저장됐어요)');
       renderPlay();
     }else{
       if(ok)tierDirty[owner]=false;
@@ -1773,11 +1787,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1035 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-1055 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1035';
+  var cur='20261223-1055';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
