@@ -1561,7 +1561,8 @@ function tierPlace(owner,id,tier){
 function tierLoadImg(url){
   return new Promise(resolve=>{
     if(!url)return resolve(null);
-    const tries=[url,'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https?:\/\//,''))];
+    const big=url.replace(/fit-in\/\d+x\d+\//,'fit-in/900x1100/');
+    const tries=['https://images.weserv.nl/?url='+encodeURIComponent(big.replace(/^https?:\/\//,''))+'&w=700&q=92',big,url];
     let i=0;
     const attempt=()=>{
       if(i>=tries.length)return resolve(null);
@@ -1599,7 +1600,7 @@ async function tierSaveImage(owner,btn){
   try{
     const imgs={};
     await Promise.all(placed.map(async d=>{imgs[d.id]=await tierLoadImg(d.cover);}));
-    const W=1200,PAD=44,LABEL=104,GAP=14,TILE_W=118,TILE_H=152;
+    const W=1500,PAD=52,LABEL=120,GAP=16,TILE_W=140,TILE_H=178;
     const cols=Math.floor((W-PAD*2-LABEL-GAP)/(TILE_W+GAP));
     const rows=TIERS.map(t=>{
       const items=BASE.filter(d=>tierMap[d.id]===t.k);
@@ -1608,7 +1609,7 @@ async function tierSaveImage(owner,btn){
     });
     const HEAD=150,FOOT=64;
     const H=HEAD+rows.reduce((s,r)=>s+r.h+GAP,0)-GAP+FOOT;
-    const scale=2,canvas=document.createElement('canvas');
+    const scale=3,canvas=document.createElement('canvas');
     canvas.width=W*scale;canvas.height=H*scale;
     const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
     ctx.fillStyle='#FFF6E3';ctx.fillRect(0,0,W,H);
@@ -1643,19 +1644,19 @@ async function tierSaveImage(owner,btn){
         ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke();
         const img=imgs[d.id];
         if(img){
-          const bw=TILE_W-12,bh=104,s=Math.min(bw/img.width,bh/img.height);
+          const bw=TILE_W-12,bh=126,s=Math.min(bw/img.width,bh/img.height);
           const iw=img.width*s,ih=img.height*s;
           ctx.save();tierRoundRect(ctx,cx+6,cy+6,bw,bh,9);ctx.clip();
           ctx.drawImage(img,cx+(TILE_W-iw)/2,cy+6+(bh-ih)/2,iw,ih);ctx.restore();
         }else{
-          ctx.fillStyle='#FFF3C4';tierRoundRect(ctx,cx+6,cy+6,TILE_W-12,104,9);ctx.fill();
+          ctx.fillStyle='#FFF3C4';tierRoundRect(ctx,cx+6,cy+6,TILE_W-12,126,9);ctx.fill();
           ctx.fillStyle=ink;ctx.font=`800 19px ${round}`;
           tierWrapText(ctx,d.title,TILE_W-22,3).forEach((ln,li)=>
             ctx.fillText(ln,cx+TILE_W/2,cy+42+li*25));
         }
-        ctx.fillStyle=ink;ctx.font=`800 16.5px ${round}`;
+        ctx.fillStyle=ink;ctx.font=`800 18px ${round}`;
         tierWrapText(ctx,d.title,TILE_W-14,2).forEach((ln,li)=>
-          ctx.fillText(ln,cx+TILE_W/2,cy+128+li*19));
+          ctx.fillText(ln,cx+TILE_W/2,cy+152+li*21));
       });
       y+=h+GAP;
     }
@@ -1836,11 +1837,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1625 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-1630 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1625';
+  var cur='20261223-1630';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
