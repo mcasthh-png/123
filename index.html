@@ -1413,7 +1413,7 @@ function tierSave(owner){
 /* ===== 티어리스트 구글시트 연동 (Apps Script 웹앱) =====
    웹앱 URL을 아래에 넣거나, 사이트의 '시트 연동' 버튼으로 입력하면
    구글시트 '티어리스트' 탭에 저장/읽어오기가 동작합니다. */
-const TIER_API_URL='';
+const TIER_API_URL='https://script.google.com/macros/s/AKfycbzZC_55q858pAfCtVYjJaGND_VEQvZDhE4WW53ddrGmGHsaHEMMQC0TTxuCvYEP5msR8A/exec';
 function tierApiUrl(){try{return localStorage.getItem('shsh-tier-api')||TIER_API_URL}catch(e){return TIER_API_URL}}
 let tierLoaded=false;
 function tierRows(owner){
@@ -1903,11 +1903,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1642 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-2203 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1642';
+  var cur='20261223-2203';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
