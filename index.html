@@ -1558,22 +1558,40 @@ function tierPlace(owner,id,tier){
   if(tier)tierMaps[owner][id]=tier; else delete tierMaps[owner][id];
   tierDirty[owner]=true; tierSel[owner]=null; renderPlay();
 }
+const tierImgCache={};
 function tierLoadImg(url){
-  return new Promise(resolve=>{
-    if(!url)return resolve(null);
-    const big=url.replace(/fit-in\/\d+x\d+\//,'fit-in/900x1100/');
-    const tries=['https://images.weserv.nl/?url='+encodeURIComponent(big.replace(/^https?:\/\//,''))+'&w=700&q=92',big,url];
+  if(!url)return Promise.resolve(null);
+  if(tierImgCache[url])return tierImgCache[url];
+  const big=url.replace(/fit-in\/\d+x\d+\//,'fit-in/900x1100/');
+  const tries=[
+    'https://images.weserv.nl/?url='+encodeURIComponent(big.replace(/^https?:\/\//,''))+'&w=700&q=92',
+    'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https?:\/\//,''))+'&w=500&q=88',
+    big,url];
+  tierImgCache[url]=new Promise(resolve=>{
     let i=0;
     const attempt=()=>{
       if(i>=tries.length)return resolve(null);
       const img=new Image(); img.crossOrigin='anonymous';
-      const timer=setTimeout(()=>{img.src='';i++;attempt();},12000);
-      img.onload=()=>{clearTimeout(timer);resolve(img);};
-      img.onerror=()=>{clearTimeout(timer);i++;attempt();};
+      let settled=false;
+      const timer=setTimeout(()=>{if(settled)return;settled=true;i++;attempt();},7000);
+      img.onload=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve(img);};
+      img.onerror=()=>{if(settled)return;settled=true;clearTimeout(timer);i++;attempt();};
       img.src=tries[i];
     };
     attempt();
   });
+  return tierImgCache[url];
+}
+async function tierLoadImgs(items){
+  const imgs={}; let idx=0;
+  async function worker(){
+    while(idx<items.length){
+      const d=items[idx++];
+      try{imgs[d.id]=await tierLoadImg(d.cover);}catch(e){imgs[d.id]=null;}
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(6,items.length)},worker));
+  return imgs;
 }
 function tierRoundRect(ctx,x,y,w,h,r){
   ctx.beginPath();
@@ -1598,8 +1616,7 @@ async function tierSaveImage(owner,btn){
   if(!placed.length){toast('먼저 게임을 티어에 배치해주세요');return;}
   btn.disabled=true; const old=btn.textContent; btn.textContent='이미지 만드는 중…';
   try{
-    const imgs={};
-    await Promise.all(placed.map(async d=>{imgs[d.id]=await tierLoadImg(d.cover);}));
+    const imgs=await tierLoadImgs(placed);
     const W=1500,PAD=52,LABEL=120,GAP=16,TILE_W=140,TILE_H=178;
     const cols=Math.floor((W-PAD*2-LABEL-GAP)/(TILE_W+GAP));
     const rows=TIERS.map(t=>{
@@ -1837,11 +1854,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1630 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-1635 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1630';
+  var cur='20261223-1635';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
