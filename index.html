@@ -1420,12 +1420,16 @@ function tierRows(owner){
     const d=tierById(id); return d?[TIER_OWNERS[owner].name,tier,d.title]:null;
   }).filter(Boolean);
 }
+function tierPw(){try{return sessionStorage.getItem('shsh-tier-pw')||''}catch(e){return ''}}
 async function tierPush(owner){
   const url=tierApiUrl(); if(!url)return false;
+  const pw=tierPw(); if(!pw)return false;
   try{
     const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({owner:TIER_OWNERS[owner].name,rows:tierRows(owner)})});
-    const j=await res.json(); return !!(j&&j.ok);
+      body:JSON.stringify({owner:TIER_OWNERS[owner].name,rows:tierRows(owner),password:pw})});
+    const j=await res.json();
+    if(j&&j.error==='bad password'){try{sessionStorage.removeItem('shsh-tier-pw')}catch(e){} return 'badpw';}
+    return !!(j&&j.ok);
   }catch(e){return false}
 }
 function tierQueuePush(owner){
@@ -1627,9 +1631,14 @@ function bindTier(owner){
   if(store)store.onclick=async()=>{
     const ok=tierSave(owner);
     if(tierApiUrl()){
+      if(!tierPw()){
+        const pw=prompt('티어리스트 저장 비밀번호를 입력하세요');
+        if(!pw){toast('비밀번호를 입력해야 시트에 저장돼요');return;}
+        try{sessionStorage.setItem('shsh-tier-pw',pw)}catch(e){}
+      }
       toast('구글시트에 저장 중…');
       const pushed=await tierPush(owner);
-      toast(pushed?TIER_OWNERS[owner].name+' 티어리스트를 구글시트에 저장했어요 📋':'시트 저장에 실패했어요. 이 기기에는 저장됐어요');
+      toast(pushed===true?TIER_OWNERS[owner].name+' 티어리스트를 구글시트에 저장했어요 📋':pushed==='badpw'?'비밀번호가 틀렸어요':'시트 저장에 실패했어요. 이 기기에는 저장됐어요');
     }else{
       toast(ok?TIER_OWNERS[owner].name+' 티어리스트를 저장했어요 💾':'저장에 실패했어요. 브라우저 저장 공간을 확인해주세요');
     }
@@ -1767,11 +1776,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1005 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-1010 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1005';
+  var cur='20261223-1010';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
