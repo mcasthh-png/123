@@ -445,6 +445,7 @@ h1.logo-title span.sp{width:.32em}
 .tier-save:disabled{opacity:.55}
 .tier-store{background:#BCE8A8;border:var(--bd);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);font-weight:900;font-size:14px;padding:0 17px;min-height:46px;flex:none}
 .tier-store:active{transform:translate(2px,2px);box-shadow:.5px .5px 0 var(--ink)}
+.tier-store.dirty{background:#FF8FA3;color:#fff}
 @media(max-width:560px){.tier-tools{flex-wrap:wrap}.tier-search{flex:1 1 100%}}
 .tier-hint{font-weight:800;color:#5C4632;font-size:13.5px;line-height:1.55;margin-bottom:12px}
 .tier-row{display:flex;gap:9px;margin-bottom:9px;align-items:stretch}
@@ -1399,7 +1400,7 @@ for(const o in TIER_OWNERS){
   try{tierMaps[o]=JSON.parse(raw||'{}')||{}}catch(e){tierMaps[o]={}}
   if(!tierMaps[o]||typeof tierMaps[o]!=='object'||Array.isArray(tierMaps[o]))tierMaps[o]={};
 }
-let tierSel={csh:null,nsh:null}, tierQuery={csh:'',nsh:''};
+let tierSel={csh:null,nsh:null}, tierQuery={csh:'',nsh:''}, tierDirty={csh:false,nsh:false};
 const tierById=id=>BASE.find(d=>d.id===id);
 function tierSave(owner){
   const data=JSON.stringify(tierMaps[owner]);
@@ -1414,7 +1415,7 @@ function tierSave(owner){
    구글시트 '티어리스트' 탭에 저장/읽어오기가 동작합니다. */
 const TIER_API_URL='';
 function tierApiUrl(){try{return localStorage.getItem('shsh-tier-api')||TIER_API_URL}catch(e){return TIER_API_URL}}
-let tierSyncTimer=null, tierLoaded=false;
+let tierLoaded=false;
 function tierRows(owner){
   return Object.entries(tierMaps[owner]).map(([id,tier])=>{
     const d=tierById(id); return d?[TIER_OWNERS[owner].name,tier,d.title]:null;
@@ -1432,11 +1433,6 @@ async function tierPush(owner){
     return !!(j&&j.ok);
   }catch(e){return false}
 }
-function tierQueuePush(owner){
-  if(!tierApiUrl())return;
-  clearTimeout(tierSyncTimer);
-  tierSyncTimer=setTimeout(()=>{tierPush(owner);},1200);
-}
 async function tierPull(){
   const url=tierApiUrl(); if(!url||tierLoaded)return;
   tierLoaded=true;
@@ -1452,14 +1448,12 @@ async function tierPull(){
     // 시트에 데이터가 있으면 시트를 우선합니다
     if(Object.keys(maps.csh).length||Object.keys(maps.nsh).length){
       tierMaps.csh=maps.csh; tierMaps.nsh=maps.nsh;
-      tierSave('csh'); tierSave('nsh');
+      tierDirty.csh=false; tierDirty.nsh=false;
       if(typeof renderPlay==='function')renderPlay();
       toast('구글시트에서 티어리스트를 불러왔어요 📋');
     }
   }catch(e){}
 }
-window.addEventListener('beforeunload',()=>{tierSave('csh');tierSave('nsh');});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){tierSave('csh');tierSave('nsh');}});
 function tierTileHTML(owner,d){
   return `<div class="tier-tile${tierSel[owner]===d.id?' sel':''}" draggable="true" data-tier-owner="${owner}" data-tier-tile="${d.id}" title="${esc(d.title)}">`+
     (d.cover?`<img src="${esc(d.cover)}" alt="" loading="lazy">`:'🎲')+
@@ -1486,11 +1480,11 @@ function tierAreaHTML(owner){
   return `<div class="tier-wrap">
     <div class="tier-tools">
       <label class="tier-search"><input id="tierSearch-${owner}" type="search" placeholder="🔍 미배치 게임 검색" value="${esc(tierQuery[owner])}"></label>
-      <button class="tier-store" id="tierStore-${owner}">💾 저장</button>
+      <button class="tier-store${tierDirty[owner]?' dirty':''}" id="tierStore-${owner}">💾 저장${tierDirty[owner]?' ●':''}</button>
       <button class="tier-save" id="tierSaveImg-${owner}">🖼️ 이미지로 저장</button>
       <button class="tier-reset" id="tierReset-${owner}">초기화</button>
     </div>
-    <p class="tier-hint">배치 ${placed} / ${BASE.length}종 · 게임을 탭해서 고른 뒤 티어(S~D)를 탭하면 배치돼요. 드래그해서 옮길 수도 있고, 배치한 게임을 골라 아래 풀을 탭하면 빼낼 수 있어요. 배치는 자동 저장되고, 💾 저장 버튼으로도 저장할 수 있어요. 다시 접속해도 그대로 남아요.${sel?`<br>선택 중: <b>${esc(sel.title)}</b>` : ''}</p>
+    <p class="tier-hint">배치 ${placed} / ${BASE.length}종 · 게임을 탭해서 고른 뒤 티어(S~D)를 탭하면 배치돼요. 드래그해서 옮길 수도 있고, 배치한 게임을 골라 아래 풀을 탭하면 빼낼 수 있어요. 💾 저장 버튼을 눌러야 저장돼요.${tierDirty[owner]?' <b style="color:#D6455B">저장 안 된 변경이 있어요 ●</b>':''}${sel?`<br>선택 중: <b>${esc(sel.title)}</b>` : ''}</p>
     ${rows}
     <div class="tier-pool-head">📦 미배치 게임 <span class="cnt">${BASE.length-placed}종</span></div>
     <div class="tier-pool" id="tierPool-${owner}" data-tier-owner="${owner}" data-tier-zone="">${tierPoolHTML(owner)}</div>
@@ -1499,7 +1493,7 @@ function tierAreaHTML(owner){
 function tierPlace(owner,id,tier){
   if(!tierById(id))return;
   if(tier)tierMaps[owner][id]=tier; else delete tierMaps[owner][id];
-  tierSave(owner); tierQueuePush(owner); tierSel[owner]=null; renderPlay();
+  tierDirty[owner]=true; tierSel[owner]=null; renderPlay();
 }
 function tierLoadImg(url){
   return new Promise(resolve=>{
@@ -1637,9 +1631,13 @@ function bindTier(owner){
       }
       toast('구글시트에 저장 중…');
       const pushed=await tierPush(owner);
+      if(pushed===true)tierDirty[owner]=false;
       toast(pushed===true?TIER_OWNERS[owner].name+' 티어리스트를 구글시트에 저장했어요 📋':pushed==='badpw'?'비밀번호가 틀렸어요':'시트 저장에 실패했어요. 이 기기에는 저장됐어요');
+      renderPlay();
     }else{
+      if(ok)tierDirty[owner]=false;
       toast(ok?TIER_OWNERS[owner].name+' 티어리스트를 저장했어요 💾':'저장에 실패했어요. 브라우저 저장 공간을 확인해주세요');
+      renderPlay();
     }
   };
   const linkBtn=$('#tierLink-'+owner);
@@ -1659,7 +1657,7 @@ function bindTier(owner){
   if(saveImg)saveImg.onclick=()=>tierSaveImage(owner,saveImg);
   const reset=$('#tierReset-'+owner);
   if(reset)reset.onclick=()=>{if(!Object.keys(tierMaps[owner]).length)return;
-    if(confirm(TIER_OWNERS[owner].name+' 티어 배치를 전부 초기화할까요?')){tierMaps[owner]={};tierSel[owner]=null;tierSave(owner);renderPlay();toast(TIER_OWNERS[owner].name+' 티어리스트를 초기화했어요');}};
+    if(confirm(TIER_OWNERS[owner].name+' 티어 배치를 전부 초기화할까요?')){tierMaps[owner]={};tierSel[owner]=null;tierDirty[owner]=true;renderPlay();toast(TIER_OWNERS[owner].name+' 티어리스트를 초기화했어요');}};
   document.querySelectorAll(`[data-tier-place][data-tier-owner="${owner}"]`).forEach(b=>b.onclick=()=>{
     if(tierSel[owner])tierPlace(owner,tierSel[owner],b.dataset.tierPlace); else toast('먼저 게임을 골라주세요');
   });
@@ -1683,9 +1681,9 @@ function bindTierTiles(owner){
 }
 const GAMES=[
  {id:'tier-csh',banner:'linear-gradient(135deg,#FFD9E3,#FFF3C4)',emoji:'🏅',mini:'S A B',cat:'티어리스트',catBg:'var(--yellow)',
-  title:'CSH 티어리스트',desc:'보유 본판을 S부터 D까지 티어에 배치해보세요. 배치는 자동 저장되고 구글시트 연동도 돼요.'},
+  title:'CSH 티어리스트',desc:'보유 본판을 S부터 D까지 티어에 배치해보세요. 저장 버튼을 눌러야 저장돼요.'},
  {id:'tier-nsh',banner:'linear-gradient(135deg,#D3E9FB,#FFD9E3)',emoji:'🏅',mini:'S A B',cat:'티어리스트',catBg:'var(--blue)',
-  title:'NSH 티어리스트',desc:'보유 본판을 S부터 D까지 티어에 배치해보세요. 배치는 자동 저장되고 구글시트 연동도 돼요.'},
+  title:'NSH 티어리스트',desc:'보유 본판을 S부터 D까지 티어에 배치해보세요. 저장 버튼을 눌러야 저장돼요.'},
  {id:'cover',banner:'linear-gradient(135deg,#FFE3C2,#FFD9E3)',emoji:'🖼️',mini:'🎲 🧩',cat:'표지 퀴즈',catBg:'var(--peach)',
   title:'표지 맞히기',desc:'표지만 보고 어떤 게임인지 맞혀보세요. 책장 속 게임을 얼마나 알고 있나요?'},
  {id:'vs',banner:'linear-gradient(135deg,#D3E9FB,#CDEEDB)',emoji:'⚖️',mini:'🏋️ 🎯',cat:'대결 퀴즈',catBg:'var(--blue)',
@@ -1775,11 +1773,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1026 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-1035 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1026';
+  var cur='20261223-1035';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
