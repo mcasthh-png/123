@@ -1422,37 +1422,49 @@ function tierRows(owner){
   }).filter(Boolean);
 }
 function tierPw(){try{return sessionStorage.getItem('shsh-tier-pw')||''}catch(e){return ''}}
+async function tierFetchRows(){
+  const url=tierApiUrl(); if(!url)return null;
+  const res=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{redirect:'follow',credentials:'omit',cache:'no-store'});
+  const text=await res.text(); let j=null; try{j=JSON.parse(text)}catch(e){}
+  if(!j||!j.ok||!Array.isArray(j.rows))return null;
+  return j.rows;
+}
 async function tierPush(owner){
   let url=(tierApiUrl()||'').trim(); if(!url)return {ok:false,error:'연동 URL이 없어요'};
   const pw=tierPw(); if(!pw)return {ok:false,error:'비밀번호가 없어요'};
   if(/\/dev(\?|$)/.test(url))return {ok:false,error:'URL이 /dev예요. 배포 URL(.../exec)을 입력하세요'};
+  const expected=tierRows(owner);
+  const key=r=>String(r[0])+'|'+String(r[1])+'|'+String(r[2]);
+  const expectedSet=new Set(expected.map(key));
   try{
-    const res=await fetch(url,{method:'POST',redirect:'follow',credentials:'omit',
+    // Apps Script 웹앱은 POST 응답 리다이렉트에서 CORS로 막혀 Failed to fetch가 나므로
+    // no-cors(opaque)로 보내고, 저장 여부는 doGet으로 읽어와 대조해 검증합니다.
+    // 비밀번호가 틀리면 시트에 반영되지 않으므로 검증 실패로 구분됩니다.
+    await fetch(url,{method:'POST',mode:'no-cors',redirect:'follow',credentials:'omit',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({owner:TIER_OWNERS[owner].name,rows:tierRows(owner),password:pw})});
-    const text=await res.text();
-    let j=null; try{j=JSON.parse(text)}catch(e){}
-    if(!j){
-      console.warn('[tier] non-JSON response',res.status,text.slice(0,300));
-      if(/accounts\.google\.com|로그인|Sign in/i.test(text))
-        return {ok:false,error:'웹앱 액세스 권한이 \'모든 사용자\'가 아니에요 (로그인 페이지 반환)'};
-      return {ok:false,error:'서버 응답을 읽지 못했어요 (HTTP '+res.status+')'};
-    }
-    if(j.error==='bad password'){try{sessionStorage.removeItem('shsh-tier-pw')}catch(e){} return {ok:false,badpw:true,error:'비밀번호가 틀렸어요'};}
-    if(j.ok)return {ok:true};
-    console.warn('[tier] push failed',j);
-    return {ok:false,error:'서버 오류: '+(j.error||'알 수 없음')};
+      body:JSON.stringify({owner:TIER_OWNERS[owner].name,rows:expected,password:pw})});
   }catch(e){
     console.warn('[tier] push network error',e);
     return {ok:false,error:'네트워크 오류: '+(e&&e.message||e)};
   }
+  for(let i=0;i<4;i++){
+    await new Promise(r=>setTimeout(r,700+i*500));
+    try{
+      const rows=await tierFetchRows();
+      if(!rows)continue;
+      const mine=rows.filter(r=>String(r[0])===TIER_OWNERS[owner].name);
+      if(mine.length===expected.length&&mine.every(r=>expectedSet.has(key(r))))return {ok:true};
+    }catch(e){console.warn('[tier] verify error',e)}
+  }
+  try{sessionStorage.removeItem('shsh-tier-pw')}catch(e){}
+  return {ok:false,badpw:true,error:'시트에 반영되지 않았어요. 비밀번호가 틀렸거나 웹앱 액세스 권한(모든 사용자)을 확인해주세요'};
 }
 async function tierPull(){
   const url=tierApiUrl(); if(!url||tierLoaded)return;
   tierLoaded=true;
   try{
-    const res=await fetch(url,{redirect:'follow',credentials:'omit'}); const _t=await res.text(); let j=null; try{j=JSON.parse(_t)}catch(e){console.warn('[tier] pull non-JSON',res.status,_t.slice(0,300))}
-    if(!j||!j.ok||!Array.isArray(j.rows))return;
+    const rows=await tierFetchRows();
+    if(!rows)return; const j={rows};
     const byTitle={}; BASE.forEach(d=>byTitle[d.title]=d.id);
     const maps={csh:{},nsh:{}};
     j.rows.forEach(r=>{
@@ -1787,11 +1799,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-1055 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-1100 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-1055';
+  var cur='20261223-1100';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
