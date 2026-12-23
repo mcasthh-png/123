@@ -439,6 +439,11 @@ h1.logo-title span.sp{width:.32em}
 .tier-reset{background:#fff;border:var(--bd);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);
   font-weight:900;font-size:14px;padding:0 17px;min-height:46px;flex:none}
 .tier-reset:active{transform:translate(2px,2px);box-shadow:.5px .5px 0 var(--ink)}
+.tier-save{background:var(--yellow);border:var(--bd);border-radius:999px;box-shadow:2.5px 2.5px 0 var(--ink);
+  font-weight:900;font-size:14px;padding:0 17px;min-height:46px;flex:none}
+.tier-save:active{transform:translate(2px,2px);box-shadow:.5px .5px 0 var(--ink)}
+.tier-save:disabled{opacity:.55}
+@media(max-width:560px){.tier-tools{flex-wrap:wrap}.tier-search{flex:1 1 100%}}
 .tier-hint{font-weight:800;color:#5C4632;font-size:13.5px;line-height:1.55;margin-bottom:12px}
 .tier-row{display:flex;gap:9px;margin-bottom:9px;align-items:stretch}
 .tier-label{flex:none;width:52px;border:var(--bd);border-radius:16px;box-shadow:2.5px 2.5px 0 var(--ink);
@@ -1412,6 +1417,7 @@ function tierAreaHTML(){
   return `<div class="tier-wrap">
     <div class="tier-tools">
       <label class="tier-search"><input id="tierSearch" type="search" placeholder="🔍 미배치 게임 검색" value="${esc(tierQuery)}"></label>
+      <button class="tier-save" id="tierSaveImg">🖼️ 이미지로 저장</button>
       <button class="tier-reset" id="tierReset">초기화</button>
     </div>
     <p class="tier-hint">배치 ${placed} / ${BASE.length}종 · 게임을 탭해서 고른 뒤 티어(S~D)를 탭하면 배치돼요. 드래그해서 옮길 수도 있고, 배치한 게임을 골라 아래 풀을 탭하면 빼낼 수 있어요.${sel?`<br>선택 중: <b>${esc(sel.title)}</b>` : ''}</p>
@@ -1425,9 +1431,132 @@ function tierPlace(id,tier){
   if(tier)tierMap[id]=tier; else delete tierMap[id];
   tierSave(); tierSel=null; renderPlay();
 }
+function tierLoadImg(url){
+  return new Promise(resolve=>{
+    if(!url)return resolve(null);
+    const tries=[url,'https://images.weserv.nl/?url='+encodeURIComponent(url.replace(/^https?:\/\//,''))];
+    let i=0;
+    const attempt=()=>{
+      if(i>=tries.length)return resolve(null);
+      const img=new Image(); img.crossOrigin='anonymous';
+      const timer=setTimeout(()=>{img.src='';i++;attempt();},12000);
+      img.onload=()=>{clearTimeout(timer);resolve(img);};
+      img.onerror=()=>{clearTimeout(timer);i++;attempt();};
+      img.src=tries[i];
+    };
+    attempt();
+  });
+}
+function tierRoundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function tierWrapText(ctx,text,maxW,maxLines){
+  const words=String(text).split('');const lines=[];let line='';
+  for(const ch of words){
+    if(ctx.measureText(line+ch).width>maxW&&line){lines.push(line);line=ch;
+      if(lines.length===maxLines)break;}
+    else line+=ch;
+  }
+  if(lines.length<maxLines&&line)lines.push(line);
+  if(lines.length===maxLines&&ctx.measureText(lines[maxLines-1]).width>maxW-14)
+    lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…';
+  return lines;
+}
+async function tierSaveImage(btn){
+  const placed=BASE.filter(d=>tierMap[d.id]);
+  if(!placed.length){toast('먼저 게임을 티어에 배치해주세요');return;}
+  btn.disabled=true; const old=btn.textContent; btn.textContent='이미지 만드는 중…';
+  try{
+    const imgs={};
+    await Promise.all(placed.map(async d=>{imgs[d.id]=await tierLoadImg(d.cover);}));
+    const W=1200,PAD=44,LABEL=104,GAP=14,TILE_W=118,TILE_H=152;
+    const cols=Math.floor((W-PAD*2-LABEL-GAP)/(TILE_W+GAP));
+    const rows=TIERS.map(t=>{
+      const items=BASE.filter(d=>tierMap[d.id]===t.k);
+      const lines=Math.max(1,Math.ceil(items.length/cols));
+      return {t,items,h:Math.max(118,lines*TILE_H+(lines-1)*GAP+24)};
+    });
+    const HEAD=150,FOOT=64;
+    const H=HEAD+rows.reduce((s,r)=>s+r.h+GAP,0)-GAP+FOOT;
+    const scale=2,canvas=document.createElement('canvas');
+    canvas.width=W*scale;canvas.height=H*scale;
+    const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+    ctx.fillStyle='#FFF6E3';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#EAD9B0';
+    for(let x=22;x<W;x+=44)for(let y=22;y<H;y+=44){ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();}
+    const ink='#3B2A20',round="'나눔스퀘어라운드','NanumSquareRound',sans-serif";
+    ctx.fillStyle=ink;ctx.textAlign='center';
+    ctx.font=`800 52px ${round}`;
+    ctx.fillText('🏅 SHSH의 티어리스트',W/2,78);
+    const now=new Date();
+    const dateStr=`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+    ctx.font=`700 25px ${round}`;ctx.fillStyle='#7A5C3E';
+    ctx.fillText(`${dateStr} · 배치 ${placed.length} / ${BASE.length}종`,W/2,118);
+    let y=HEAD;
+    for(const {t,items,h} of rows){
+      ctx.fillStyle=t.bg;tierRoundRect(ctx,PAD,y,LABEL,h,20);ctx.fill();
+      ctx.lineWidth=3.5;ctx.strokeStyle=ink;ctx.stroke();
+      ctx.fillStyle=ink;ctx.font=`800 54px ${round}`;
+      ctx.fillText(t.k,PAD+LABEL/2,y+h/2+6);
+      ctx.font=`800 21px ${round}`;
+      ctx.fillText(items.length+'종',PAD+LABEL/2,y+h/2+40);
+      const zx=PAD+LABEL+GAP,zw=W-PAD-zx;
+      ctx.fillStyle='#FFFDF6';tierRoundRect(ctx,zx,y,zw,h,20);ctx.fill();
+      ctx.setLineDash([9,7]);ctx.lineWidth=3;ctx.strokeStyle='#D9BE8C';ctx.stroke();ctx.setLineDash([]);
+      if(!items.length){
+        ctx.fillStyle='#B49B78';ctx.font=`800 23px ${round}`;
+        ctx.fillText('비어 있어요',zx+zw/2,y+h/2+8);
+      }
+      items.forEach((d,i)=>{
+        const cx=zx+12+(i%cols)*(TILE_W+GAP),cy=y+12+Math.floor(i/cols)*(TILE_H+GAP);
+        ctx.fillStyle='#fff';tierRoundRect(ctx,cx,cy,TILE_W,TILE_H,14);ctx.fill();
+        ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke();
+        const img=imgs[d.id];
+        if(img){
+          const bw=TILE_W-12,bh=104,s=Math.min(bw/img.width,bh/img.height);
+          const iw=img.width*s,ih=img.height*s;
+          ctx.save();tierRoundRect(ctx,cx+6,cy+6,bw,bh,9);ctx.clip();
+          ctx.drawImage(img,cx+(TILE_W-iw)/2,cy+6+(bh-ih)/2,iw,ih);ctx.restore();
+        }else{
+          ctx.fillStyle='#FFF3C4';tierRoundRect(ctx,cx+6,cy+6,TILE_W-12,104,9);ctx.fill();
+          ctx.fillStyle=ink;ctx.font=`800 19px ${round}`;
+          tierWrapText(ctx,d.title,TILE_W-22,3).forEach((ln,li)=>
+            ctx.fillText(ln,cx+TILE_W/2,cy+42+li*25));
+        }
+        ctx.fillStyle=ink;ctx.font=`800 16.5px ${round}`;
+        tierWrapText(ctx,d.title,TILE_W-14,2).forEach((ln,li)=>
+          ctx.fillText(ln,cx+TILE_W/2,cy+128+li*19));
+      });
+      y+=h+GAP;
+    }
+    ctx.fillStyle='#7A5C3E';ctx.font=`700 21px ${round}`;
+    ctx.fillText('SHSH의 책장 · mcasthh-png.github.io/123',W/2,H-26);
+    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+    if(!blob)throw new Error('blob');
+    const fname=`shsh-tierlist-${dateStr.replace(/\./g,'')}.png`;
+    const file=new File([blob],fname,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){
+      await navigator.share({files:[file],title:'SHSH의 티어리스트'});
+      toast('이미지를 공유/저장했어요 🎉');
+    }else{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=fname;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      toast('티어리스트 이미지를 저장했어요 🎉');
+    }
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    toast('이미지 저장에 실패했어요. 다시 시도해주세요');
+  }finally{btn.disabled=false;btn.textContent=old;}
+}
 function bindTier(){
   const search=$('#tierSearch');
   if(search)search.oninput=()=>{tierQuery=search.value;const pool=$('#tierPool');if(pool){pool.innerHTML=tierPoolHTML();bindTierTiles();}};
+  const saveImg=$('#tierSaveImg');
+  if(saveImg)saveImg.onclick=()=>tierSaveImage(saveImg);
   const reset=$('#tierReset');
   if(reset)reset.onclick=()=>{if(!Object.keys(tierMap).length)return;
     if(confirm('티어 배치를 전부 초기화할까요?')){tierMap={};tierSel=null;tierSave();renderPlay();toast('티어리스트를 초기화했어요');}};
@@ -1542,11 +1671,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261223-0932 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261223-0940 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261223-0932';
+  var cur='20261223-0940';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
