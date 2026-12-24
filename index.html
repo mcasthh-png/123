@@ -451,6 +451,14 @@ h1.logo-title span.sp{width:.32em}
   width:54px;height:54px;border-radius:50%;background:#FF8FA3;color:#fff;border:var(--bd);
   box-shadow:2.5px 2.5px 0 var(--ink);display:flex;align-items:center;justify-content:center;
   font-family:var(--round);font-weight:800;font-size:19px;pointer-events:none}
+.wc-choice{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.wc-choice button{background:#fff;border:var(--bd);border-radius:20px;padding:22px 12px;
+  box-shadow:var(--shadow-sm);cursor:pointer;font-family:var(--round)}
+.wc-choice button:hover{background:#FFF6CF;transform:translateY(-2px)}
+.wc-choice button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.wc-choice .wc-size{display:block;font-weight:800;font-size:34px}
+.wc-choice .wc-size-sub{display:block;margin-top:8px;font-weight:800;font-size:13.5px;color:#5C4632;line-height:1.5;word-break:keep-all}
+@media(max-width:560px){.wc-choice{gap:9px}.wc-choice .wc-size{font-size:27px}}
 .wc-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
 .wc-actions .next-btn{margin-top:0}
 .wc-undo{background:#fff}
@@ -1427,7 +1435,7 @@ let vs=null,vsScore=0,vsTotal=0;
 let wc=null;
 let rq=null,rqScore=0,rqTotal=0;
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
-/* 이상형월드컵 128강: 보유 본판 + 부족분은 BGG TOP 100 플레이만 게임 중 랜덤 */
+/* 이상형월드컵: 64강은 보유+플레이만 풀에서 랜덤 64, 128강은 보유 전부+플레이만 랜덤 보충 */
 const WC_KO={199792:'에버델',125153:'갤러리스트',3076:'푸에르토리코',221107:'팬데믹 레거시: 시즌 2',
  244521:'돌팔이 약장수',161936:'팬데믹 레거시: 시즌 1',521:'크로키놀',31260:'아그리콜라',
  200680:'아그리콜라 (개정판)',316554:'듄: 임페리움',174430:'글룸헤이븐',177736:'오딘을 위하여',
@@ -1440,30 +1448,41 @@ function wcPlayOnlyPool(){
   return BGG_TOP100.filter(t=>playedTop.has(t.bgg)&&!ownedTop.has(t.bgg)&&!releasedTop.has(t.bgg)
     &&t.cover&&!baseBgg.has(t.bgg));
 }
-function newWorldCup(){
+function newWorldCup(size){
+  size=size===64?64:128;
   const owned=BASE.filter(d=>d.cover).map(d=>({title:d.title,cover:d.cover,
     sub:'📚 보유 본판'+(d.rank?' · 👑 #'+d.rank:''),playonly:false}));
-  const need=Math.max(0,128-owned.length);
-  let fillers=shuffle(wcPlayOnlyPool()).slice(0,need).map(t=>({
+  const playonly=wcPlayOnlyPool().map(t=>({
     title:WC_KO[t.bgg]||t.eng,cover:t.cover,
     sub:'🎲 플레이만 · BGG TOP 100 #'+t.rank,playonly:true}));
-  if(owned.length+fillers.length<128){ /* 플레이만 풀이 모자랄 때만 방출작으로 보충해 128강 유지 */
-    const used=new Set(fillers.map(f=>f.title));
-    const {releasedTop}=top100Maps();
-    const extra=shuffle(BGG_TOP100.filter(t=>releasedTop.has(t.bgg)&&t.cover&&!used.has(WC_KO[t.bgg]||t.eng)))
-      .slice(0,128-owned.length-fillers.length)
-      .map(t=>({title:WC_KO[t.bgg]||t.eng,cover:t.cover,sub:'🎲 플레이만 · BGG TOP 100 #'+t.rank,playonly:true}));
-    fillers=fillers.concat(extra);
+  let entrants;
+  if(size===64){
+    /* 64강: 보유 본판 + 플레이만 전체 풀에서 64개 랜덤 */
+    entrants=shuffle(owned.concat(playonly)).slice(0,64);
+  }else{
+    /* 128강: 보유 본판 전부 + 부족분은 플레이만 중 랜덤 */
+    const need=Math.max(0,128-owned.length);
+    let fillers=shuffle(playonly).slice(0,need);
+    if(owned.length+fillers.length<128){ /* 플레이만 풀이 모자랄 때만 방출작으로 보충해 128강 유지 */
+      const used=new Set(fillers.map(f=>f.title));
+      const {releasedTop}=top100Maps();
+      const extra=shuffle(BGG_TOP100.filter(t=>releasedTop.has(t.bgg)&&t.cover&&!used.has(WC_KO[t.bgg]||t.eng)))
+        .slice(0,128-owned.length-fillers.length)
+        .map(t=>({title:WC_KO[t.bgg]||t.eng,cover:t.cover,sub:'🎲 플레이만 · BGG TOP 100 #'+t.rank,playonly:true}));
+      fillers=fillers.concat(extra);
+    }
+    entrants=shuffle(owned.concat(fillers)).slice(0,128);
   }
-  const entrants=shuffle(owned.concat(fillers)).slice(0,128);
-  wc={round:entrants.length,current:entrants,next:[],idx:0,winner:null,fx:entrants.length,
-      done:0,total:entrants.length-1,ownedN:Math.min(owned.length,128),fillerN:fillers.length,history:[]};
+  wc={size:size,round:entrants.length,current:entrants,next:[],idx:0,winner:null,fx:entrants.length,
+      done:0,total:entrants.length-1,
+      ownedN:entrants.filter(g=>!g.playonly).length,
+      fillerN:entrants.filter(g=>g.playonly).length,history:[]};
 }
 function wcRoundLabel(n){return n===2?'🏆 결승':n===4?'4강':n+'강'}
 function wcShowRoundFx(n){
   document.querySelectorAll('.wc-fx').forEach(el=>el.remove());
   const label=n===1?'🏆 우승!':n===2?'🏆 결승 시작!':n===4?'🔥 4강 시작!':'🎉 '+n+'강 시작!';
-  const sub=n===1?'128강의 주인공이 정해졌어요':n===2?'마지막 한 경기!':n===4?'우승까지 두 경기!':'새 라운드가 시작돼요';
+  const sub=n===1?((wc&&wc.size?wc.size:128)+'강의 주인공이 정해졌어요'):n===2?'마지막 한 경기!':n===4?'우승까지 두 경기!':'새 라운드가 시작돼요';
   const fx=document.createElement('div');
   fx.className='wc-fx'; fx.setAttribute('aria-hidden','true');
   const colors=['#FFD94D','#FF8FA3','#A8D8F0','#BCE8A8','#FFC93C','#FFD9E3'];
@@ -1508,15 +1527,27 @@ function wcActionsHTML(){
   return `<div class="wc-actions">
     <button class="next-btn wc-undo" id="wcUndo"${canUndo?'':' disabled'}>↩️ 이전 경기로 되돌리기</button>
     <button class="next-btn wc-restart" id="wcRestart">🔀 다시 시작</button>
+    <button class="next-btn wc-undo" id="wcChoose">📐 규모 바꾸기</button>
   </div>`;
 }
 function worldCupHTML(){
-  if(!wc)newWorldCup();
-  const note=`<p class="wc-note">보유 본판 ${wc.ownedN}종 + BGG TOP 100 플레이만 게임 ${wc.fillerN}종(랜덤) = ${wc.ownedN+wc.fillerN}종 · 더 좋아하는 게임을 눌러주세요</p>`;
+  if(!wc){
+    return `<div data-wc-area>
+      <div class="wc-head"><span class="wc-round">🏆 규모 선택</span></div>
+      <p class="wc-note">몇 강으로 겨룰까요? 64강은 보유 본판과 BGG TOP 100 플레이만 게임을 합친 풀에서 64종을 랜덤으로 뽑고, 128강은 보유 본판 전부에 플레이만 게임을 랜덤으로 더해요.</p>
+      <div class="wc-choice">
+        <button data-wc-size="64"><span class="wc-size">⚡ 64강</span><span class="wc-size-sub">63경기 · 가볍게<br>보유+플레이만 풀에서 랜덤 64종</span></button>
+        <button data-wc-size="128"><span class="wc-size">👑 128강</span><span class="wc-size-sub">127경기 · 제대로<br>보유 본판 전부 + 플레이만 랜덤</span></button>
+      </div>
+    </div>`;
+  }
+  const note=wc.size===64
+    ?`<p class="wc-note">보유 본판+플레이만 풀에서 랜덤으로 뽑은 64종 (보유 ${wc.ownedN}종 · 플레이만 ${wc.fillerN}종) · 더 좋아하는 게임을 눌러주세요</p>`
+    :`<p class="wc-note">보유 본판 ${wc.ownedN}종 + BGG TOP 100 플레이만 게임 ${wc.fillerN}종(랜덤) = ${wc.ownedN+wc.fillerN}종 · 더 좋아하는 게임을 눌러주세요</p>`;
   if(wc.winner){
     return `<div data-wc-area><div class="wc-winner">
       <div class="wc-trophy">🏆</div>
-      <span class="score">128강 우승!</span>
+      <span class="score">${wc.size}강 우승!</span>
       <img src="${esc(wc.winner.cover)}" alt="${esc(wc.winner.title)} 표지">
       <h4>${esc(wc.winner.title)}</h4>
       <p class="wc-note">${esc(wc.winner.sub)}</p>
@@ -1980,8 +2011,8 @@ const GAMES=[
   title:'CSH 티어리스트',desc:'보유 본판을 S부터 D까지 티어에 배치해보세요. 저장 버튼을 눌러야 저장돼요.'},
  {id:'tier-nsh',banner:'linear-gradient(135deg,#D3E9FB,#FFD9E3)',emoji:'🏅',mini:'S A B',cat:'티어리스트',catBg:'var(--blue)',
   title:'NSH 티어리스트',desc:'보유 본판을 S부터 D까지 티어에 배치해보세요. 저장 버튼을 눌러야 저장돼요.'},
- {id:'worldcup',banner:'linear-gradient(135deg,#FFE3C2,#FFD9E3)',emoji:'🏆',mini:'128 VS',cat:'이상형월드컵',catBg:'var(--peach)',
-  title:'보유 게임 이상형월드컵 128강',desc:`보유 본판 ${BASE.length}종에 BGG TOP 100 플레이만 한 게임을 랜덤으로 더해 128강으로 겨뤄요. 더 좋아하는 게임을 골라 우승까지 가보세요!`},
+ {id:'worldcup',banner:'linear-gradient(135deg,#FFE3C2,#FFD9E3)',emoji:'🏆',mini:'64 128',cat:'이상형월드컵',catBg:'var(--peach)',
+  title:'보유 게임 이상형월드컵',desc:`64강과 128강 중 골라서 겨뤄요. 보유 본판 ${BASE.length}종과 BGG TOP 100 플레이만 한 게임이 랜덤으로 섞여요. 더 좋아하는 게임을 골라 우승까지 가보세요!`},
  {id:'vs',banner:'linear-gradient(135deg,#D3E9FB,#CDEEDB)',emoji:'⚖️',mini:'🏋️ 🎯',cat:'대결 퀴즈',catBg:'var(--blue)',
   title:'웨이트 대결',desc:'두 게임 중 어느 쪽이 더 무거운(어려운) 게임일까요? 감으로 골라보세요.'},
  {id:'rank',banner:'linear-gradient(135deg,#FFF3C4,#FFE3C2)',emoji:'👑',mini:'🏆 ✨',cat:'순위 퀴즈',catBg:'var(--yellow2)',
@@ -2028,10 +2059,16 @@ function renderPlay(){
     activeGame=activeGame===b.dataset.start?null:b.dataset.start;
     renderPlay();
   });
+  document.querySelectorAll('[data-wc-size]').forEach(b=>b.onclick=()=>{newWorldCup(Number(b.dataset.wcSize));renderPlay();
+    const area=document.querySelector('[data-wc-area]');
+    if(area)area.scrollIntoView({behavior:'smooth',block:'center'});});
   document.querySelectorAll('[data-wc-pick]').forEach(b=>b.onclick=()=>wcPick(b.dataset.wcPick));
   if(activeGame==='worldcup'&&wc&&wc.fx){const n=wc.fx;wc.fx=null;wcShowRoundFx(n);}
   const wu=$('#wcUndo'); if(wu)wu.onclick=()=>wcUndo();
-  const wr=$('#wcRestart'); if(wr)wr.onclick=()=>{newWorldCup();renderPlay();
+  const wch=$('#wcChoose'); if(wch)wch.onclick=()=>{wc=null;renderPlay();
+    const area=document.querySelector('[data-wc-area]');
+    if(area)area.scrollIntoView({behavior:'smooth',block:'center'});};
+  const wr=$('#wcRestart'); if(wr)wr.onclick=()=>{newWorldCup(wc?wc.size:128);renderPlay();
     const area=document.querySelector('[data-wc-area]');
     if(area)area.scrollIntoView({behavior:'smooth',block:'center'});};
   document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{
@@ -2059,11 +2096,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261224-1446 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261224-1609 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261224-1446';
+  var cur='20261224-1609';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
