@@ -459,6 +459,29 @@ h1.logo-title span.sp{width:.32em}
   border:var(--bd);box-shadow:var(--shadow-sm);margin:14px auto 4px;display:block;background:#fff}
 @media(max-width:560px){.wc-pick img{height:175px}.wc-pick b{font-size:17px}
   .wc-vs{gap:9px}.wc-vs-badge{width:44px;height:44px;font-size:16px}.wc-round{font-size:21px}}
+/* 라운드 시작 이펙트 */
+.wc-fx{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;overflow:hidden}
+.wc-fx-banner{position:relative;font-family:var(--round);font-weight:800;text-align:center;
+  font-size:clamp(38px,10vw,72px);line-height:1.15;color:var(--ink);background:var(--yellow);
+  border:3px solid var(--ink);border-radius:28px;box-shadow:7px 7px 0 var(--ink);
+  padding:22px 38px;transform:rotate(-3deg);animation:wcFxPop 1.15s ease both}
+.wc-fx-banner small{display:block;font-size:clamp(14px,3.6vw,20px);margin-top:6px}
+.wc-fx-banner.final{background:linear-gradient(135deg,#FFD94D,#FF8FA3)}
+@keyframes wcFxPop{0%{opacity:0;transform:rotate(-3deg) scale(.4)}
+  22%{opacity:1;transform:rotate(-3deg) scale(1.14)}
+  38%{transform:rotate(-3deg) scale(1)}
+  78%{opacity:1;transform:rotate(-3deg) scale(1.03)}
+  100%{opacity:0;transform:rotate(-3deg) scale(1.1) translateY(-14px)}}
+.wc-fx-confetti{position:absolute;top:-4vh;width:10px;height:16px;border:1.5px solid var(--ink);
+  border-radius:3px;animation:wcConfetti 1.1s ease-in both}
+@keyframes wcConfetti{0%{opacity:1;transform:translateY(0) rotate(0)}
+  100%{opacity:0;transform:translateY(78vh) rotate(560deg)}}
+.wc-fx-spark{position:absolute;font-size:30px;animation:wcSpark 1.1s ease both}
+@keyframes wcSpark{0%{opacity:0;transform:scale(.3) rotate(-30deg)}
+  35%{opacity:1;transform:scale(1.35) rotate(12deg)}
+  100%{opacity:0;transform:scale(.7) rotate(40deg) translateY(-26px)}}
+@media(prefers-reduced-motion:reduce){.wc-fx-banner,.wc-fx-confetti,.wc-fx-spark{animation-duration:.01s}}
 
 /* ===== 티어리스트 ===== */
 .tier-wrap{text-align:left}
@@ -1430,18 +1453,36 @@ function newWorldCup(){
     fillers=fillers.concat(extra);
   }
   const entrants=shuffle(owned.concat(fillers)).slice(0,128);
-  wc={round:entrants.length,current:entrants,next:[],idx:0,winner:null,
+  wc={round:entrants.length,current:entrants,next:[],idx:0,winner:null,fx:entrants.length,
       done:0,total:entrants.length-1,ownedN:Math.min(owned.length,128),fillerN:fillers.length};
 }
 function wcRoundLabel(n){return n===2?'🏆 결승':n===4?'4강':n+'강'}
+function wcShowRoundFx(n){
+  document.querySelectorAll('.wc-fx').forEach(el=>el.remove());
+  const label=n===1?'🏆 우승!':n===2?'🏆 결승 시작!':n===4?'🔥 4강 시작!':'🎉 '+n+'강 시작!';
+  const sub=n===1?'128강의 주인공이 정해졌어요':n===2?'마지막 한 경기!':n===4?'우승까지 두 경기!':'새 라운드가 시작돼요';
+  const fx=document.createElement('div');
+  fx.className='wc-fx'; fx.setAttribute('aria-hidden','true');
+  const colors=['#FFD94D','#FF8FA3','#A8D8F0','#BCE8A8','#FFC93C','#FFD9E3'];
+  let pieces='';
+  for(let i=0;i<28;i++){
+    pieces+='<i class="wc-fx-confetti" style="left:'+(Math.random()*100)+'%;background:'
+      +colors[i%colors.length]+';animation-delay:'+(Math.random()*.25)+'s"></i>';
+  }
+  const sparks=['✨','🎉','⭐','✨','🎊','⭐'].map((e,i)=>
+    '<span class="wc-fx-spark" style="left:'+(12+i*15)+'%;top:'+(i%2?62:24)+'%;animation-delay:'+(i*.07)+'s">'+e+'</span>').join('');
+  fx.innerHTML=pieces+sparks+'<div class="wc-fx-banner'+(n<=2?' final':'')+'">'+label+'<small>'+sub+'</small></div>';
+  document.body.appendChild(fx);
+  setTimeout(()=>fx.remove(),1200);
+}
 function wcPick(side){
   if(!wc||wc.winner)return;
   const a=wc.current[wc.idx],b=wc.current[wc.idx+1];
   wc.next.push(side==='a'?a:b);
   wc.idx+=2; wc.done++;
   if(wc.idx>=wc.current.length){
-    if(wc.next.length===1){wc.winner=wc.next[0];}
-    else{wc.current=wc.next;wc.next=[];wc.idx=0;wc.round=wc.current.length;}
+    if(wc.next.length===1){wc.winner=wc.next[0];wc.fx=1;}
+    else{wc.current=wc.next;wc.next=[];wc.idx=0;wc.round=wc.current.length;wc.fx=wc.round;}
   }
   renderPlay();
   const area=document.querySelector('[data-wc-area]');
@@ -1966,6 +2007,7 @@ function renderPlay(){
     renderPlay();
   });
   document.querySelectorAll('[data-wc-pick]').forEach(b=>b.onclick=()=>wcPick(b.dataset.wcPick));
+  if(activeGame==='worldcup'&&wc&&wc.fx){const n=wc.fx;wc.fx=null;wcShowRoundFx(n);}
   const wr=$('#wcRestart'); if(wr)wr.onclick=()=>{newWorldCup();renderPlay();
     const area=document.querySelector('[data-wc-area]');
     if(area)area.scrollIntoView({behavior:'smooth',block:'center'});};
@@ -1994,11 +2036,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261224-1430 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261224-1443 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261224-1430';
+  var cur='20261224-1443';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
