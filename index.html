@@ -451,7 +451,10 @@ h1.logo-title span.sp{width:.32em}
   width:54px;height:54px;border-radius:50%;background:#FF8FA3;color:#fff;border:var(--bd);
   box-shadow:2.5px 2.5px 0 var(--ink);display:flex;align-items:center;justify-content:center;
   font-family:var(--round);font-weight:800;font-size:19px;pointer-events:none}
-.wc-restart{margin-top:16px}
+.wc-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.wc-actions .next-btn{margin-top:0}
+.wc-undo{background:#fff}
+.wc-undo:disabled{opacity:.42;cursor:not-allowed;box-shadow:1.5px 1.5px 0 var(--ink)}
 .wc-winner{padding:8px 0 2px}
 .wc-winner .wc-trophy{font-size:56px;line-height:1.1}
 .wc-winner h4{font-family:var(--round);font-weight:800;font-size:30px;margin:6px 0 2px;word-break:keep-all}
@@ -1454,7 +1457,7 @@ function newWorldCup(){
   }
   const entrants=shuffle(owned.concat(fillers)).slice(0,128);
   wc={round:entrants.length,current:entrants,next:[],idx:0,winner:null,fx:entrants.length,
-      done:0,total:entrants.length-1,ownedN:Math.min(owned.length,128),fillerN:fillers.length};
+      done:0,total:entrants.length-1,ownedN:Math.min(owned.length,128),fillerN:fillers.length,history:[]};
 }
 function wcRoundLabel(n){return n===2?'🏆 결승':n===4?'4강':n+'강'}
 function wcShowRoundFx(n){
@@ -1477,6 +1480,9 @@ function wcShowRoundFx(n){
 }
 function wcPick(side){
   if(!wc||wc.winner)return;
+  if(!wc.history)wc.history=[];
+  wc.history.push({round:wc.round,current:wc.current.slice(),next:wc.next.slice(),
+    idx:wc.idx,winner:wc.winner,done:wc.done});
   const a=wc.current[wc.idx],b=wc.current[wc.idx+1];
   wc.next.push(side==='a'?a:b);
   wc.idx+=2; wc.done++;
@@ -1488,6 +1494,22 @@ function wcPick(side){
   const area=document.querySelector('[data-wc-area]');
   if(area)area.scrollIntoView({behavior:'smooth',block:'center'});
 }
+function wcUndo(){
+  if(!wc||!wc.history||!wc.history.length)return;
+  const prev=wc.history.pop();
+  wc.round=prev.round; wc.current=prev.current; wc.next=prev.next;
+  wc.idx=prev.idx; wc.winner=prev.winner; wc.done=prev.done; wc.fx=null;
+  renderPlay();
+  const area=document.querySelector('[data-wc-area]');
+  if(area)area.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function wcActionsHTML(){
+  const canUndo=!!(wc&&wc.history&&wc.history.length);
+  return `<div class="wc-actions">
+    <button class="next-btn wc-undo" id="wcUndo"${canUndo?'':' disabled'}>↩️ 이전 경기로 되돌리기</button>
+    <button class="next-btn wc-restart" id="wcRestart">🔀 다시 시작</button>
+  </div>`;
+}
 function worldCupHTML(){
   if(!wc)newWorldCup();
   const note=`<p class="wc-note">보유 본판 ${wc.ownedN}종 + BGG TOP 100 플레이만 게임 ${wc.fillerN}종(랜덤) = ${wc.ownedN+wc.fillerN}종 · 더 좋아하는 게임을 눌러주세요</p>`;
@@ -1498,7 +1520,7 @@ function worldCupHTML(){
       <img src="${esc(wc.winner.cover)}" alt="${esc(wc.winner.title)} 표지">
       <h4>${esc(wc.winner.title)}</h4>
       <p class="wc-note">${esc(wc.winner.sub)}</p>
-      <button class="next-btn wc-restart" id="wcRestart">🔀 다시 시작</button>
+      ${wcActionsHTML()}
     </div>${note}</div>`;
   }
   const a=wc.current[wc.idx],b=wc.current[wc.idx+1];
@@ -1514,7 +1536,7 @@ function worldCupHTML(){
     <div class="wc-bar"><i style="width:${wc.total?wc.done/wc.total*100:0}%"></i></div>
     ${note}
     <div class="wc-vs">${pickBtn(a,'a')}<span class="wc-vs-badge">VS</span>${pickBtn(b,'b')}</div>
-    <button class="next-btn wc-restart" id="wcRestart">🔀 다시 시작</button>
+    ${wcActionsHTML()}
   </div>`;
 }
 function newVs(){
@@ -2008,6 +2030,7 @@ function renderPlay(){
   });
   document.querySelectorAll('[data-wc-pick]').forEach(b=>b.onclick=()=>wcPick(b.dataset.wcPick));
   if(activeGame==='worldcup'&&wc&&wc.fx){const n=wc.fx;wc.fx=null;wcShowRoundFx(n);}
+  const wu=$('#wcUndo'); if(wu)wu.onclick=()=>wcUndo();
   const wr=$('#wcRestart'); if(wr)wr.onclick=()=>{newWorldCup();renderPlay();
     const area=document.querySelector('[data-wc-area]');
     if(area)area.scrollIntoView({behavior:'smooth',block:'center'});};
@@ -2036,11 +2059,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261224-1443 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261224-1446 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261224-1443';
+  var cur='20261224-1446';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
