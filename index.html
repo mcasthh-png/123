@@ -328,6 +328,19 @@ h1.logo-title span.sp{width:.32em}
 .detail-btns a{background:var(--yellow)}
 .detail-btns button{background:#fff}
 .detail-btns a:active,.detail-btns button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+/* 상세 - 게임 기록 */
+.detail-log-summary{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.detail-log-summary span{border:2px solid var(--ink);border-radius:999px;background:#FFF3C4;font-size:12.5px;font-weight:900;padding:4px 10px}
+.detail-log-list{display:flex;flex-direction:column;gap:8px}
+.detail-log-item{border:2px solid #EAD9B8;border-radius:14px;background:#FFFDF6;padding:10px 12px}
+.detail-log-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.detail-log-date{font-size:13px;font-weight:900}
+.detail-log-time{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.detail-log-vs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.detail-log-note{margin-top:7px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.45;word-break:keep-all;white-space:pre-line}
+.detail-log-empty{font-size:14px;font-weight:700;color:var(--muted)}
+.detail-log-more{width:100%;margin-top:10px;border:var(--bd);border-radius:999px;background:#fff;box-shadow:var(--shadow-sm);font-weight:900;font-size:14px;padding:11px 8px;min-height:46px}
+.detail-log-more:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 
 /* 필터 */
 .fgroup{margin:18px 0}
@@ -955,6 +968,41 @@ function render(){
   const mb=$('#moreBtn');
   if(mb)mb.onclick=()=>{shown+=PAGE;render()};
 }
+function detailLogsFor(d){
+  const titleN=normName(d.title), engN=normName(d.eng);
+  return PLAYLOG.filter(p=>{
+    const m=matchGame(p[1]);
+    if(m&&m.id===d.id)return true;
+    const n=normName(p[1]);
+    return n===titleN||(engN&&n===engN);
+  }).slice().reverse(); /* 최신순 */
+}
+function detailLogHTML(d){
+  const logs=detailLogsFor(d);
+  const clean=t=>String(t??'').replace(/승호/g,'CSH').replace(/선희|서니/g,'NSH');
+  if(!logs.length)return `<div class="sec"><h3>🎲 게임 기록</h3><p class="detail-log-empty">아직 플레이 기록이 없어요.</p></div>`;
+  const cshWin=logs.reduce((a,p)=>a+(p[3]?1:0),0);
+  const nshWin=logs.reduce((a,p)=>a+(p[4]?1:0),0);
+  const mins=logs.reduce((a,p)=>a+(Number(p[6])||0),0);
+  const item=p=>{
+    const coopWin=!p[3]&&!p[4]&&(p[7]||'').includes('승리');
+    const csh=p[3]||coopWin, nsh=p[4]||coopWin;
+    const vs=[];
+    if(p[2]||csh)vs.push(`<span class="vs-pill ${csh?'win':''}">${csh?'👑 ':''}CSH${p[2]?' '+esc(clean(p[2])):''}</span>`);
+    if(p[5]||nsh)vs.push(`<span class="vs-pill sun ${nsh?'win':''}">${nsh?'👑 ':''}NSH${p[5]?' '+esc(clean(p[5])):''}</span>`);
+    return `<div class="detail-log-item">
+      <div class="detail-log-top"><span class="detail-log-date">${esc(String(p[0]).replace(/-/g,'.'))}</span>${p[6]?`<span class="detail-log-time">⏱️ ${esc(p[6])}분</span>`:''}</div>
+      ${vs.length?`<div class="detail-log-vs">${vs.join('')}</div>`:''}
+      ${p[7]?`<div class="detail-log-note">📝 ${esc(clean(p[7]))}</div>`:''}
+    </div>`;
+  };
+  const shown=logs.slice(0,10), rest=logs.slice(10);
+  return `<div class="sec"><h3>🎲 게임 기록 ${logs.length}판</h3>
+    <div class="detail-log-summary"><span>총 ${logs.length}판</span><span>👑 CSH ${cshWin}승</span><span>👑 NSH ${nshWin}승</span>${mins?`<span>⏱️ 총 ${Math.round(mins/60*10)/10}시간</span>`:''}<span>최근 ${esc(String(logs[0][0]).replace(/-/g,'.'))}</span></div>
+    <div class="detail-log-list">${shown.map(item).join('')}</div>
+    ${rest.length?`<div class="detail-log-list" id="detailLogRest" hidden style="margin-top:8px">${rest.map(item).join('')}</div><button class="detail-log-more" id="detailLogMore">이전 기록 ${rest.length}판 더 보기 ▾</button>`:''}
+  </div>`;
+}
 function openDetail(id){
   const d=DATA.find(x=>x.id===id)||RELEASED.find(x=>x.id===id); if(!d)return;
   const kv=[];
@@ -974,6 +1022,7 @@ function openDetail(id){
     ${kv.length?`<div class="spec">${kv.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`:''}
     ${d.type==='base'&&d.expList.length?`<div class="sec"><h3>🧩 보유 확장 ${d.expList.length}개</h3><ul>${d.expList.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
     ${d.sleeve?`<div class="sec"><h3>🃏 슬리브</h3><p>${esc(d.sleeve)}</p></div>`:''}
+    ${detailLogHTML(d)}
     <div class="detail-btns">
       ${d.bgg?`<a href="https://boardgamegeek.com/boardgame/${d.bgg}" target="_blank" rel="noopener">🎲 BGG에서 보기</a>`:''}
       <button id="copyLinkBtn">🔗 링크 복사</button>
@@ -981,6 +1030,8 @@ function openDetail(id){
   $('#detailBg').classList.add('open');
   bindClose();
   $('#copyLinkBtn').onclick=()=>copyText(location.origin+location.pathname+'?game='+d.id,'🔗 게임 링크가 복사됐어요!');
+  const logMore=$('#detailLogMore');
+  if(logMore){const restCount=logMore.textContent.match(/\d+/)?.[0]||'';logMore.onclick=()=>{const rest=$('#detailLogRest');const willOpen=rest.hidden;rest.hidden=!willOpen;logMore.textContent=willOpen?'이전 기록 접기 ▴':`이전 기록 ${restCount}판 더 보기 ▾`}}
 }
 /* TOP 100 안 해본 게임 한글명 */
 const TOP100_KO={161936:'팬데믹 레거시: 시즌 1',233078:'트와일라잇 임페리움 4판',338960:'슬레이 더 스파이어',182028:'쓰루 디 에이지스',295770:'프로스트헤이븐',28720:'브라스: 랭커셔',246900:'이클립스: 두 번째 여명',167355:'네메시스',237182:'루트',120677:'테라 미스티카',192135:'투 매니 본즈',96848:'메이지 나이트',521:'크로키놀',199792:'에버델',247763:'언더워터 시티즈',253344:'크툴루: 죽음마저 죽으리니',256960:'팍스 파미르 2판',383179:'혁신의 시대',3076:'푸에르토리코',31260:'아그리콜라',240980:'블러드 온 더 클락타워',251661:'오스스원',170216:'블러드 레이지',161533:'리스보아',337627:'보이드폴',221107:'팬데믹 레거시: 시즌 2',2651:'파워 그리드',126163:'촐킨: 마야 달력',216132:'칼레도니아의 씨족들',255984:'슬리핑 갓즈',244521:'돌팔이 약장수',266810:'서쪽 왕국의 성기사',124742:'안드로이드: 넷러너',200680:'아그리콜라 개정판',125153:'갤러리스트',164153:'스타워즈: 임페리얼 어썰트',276025:'마라카이보',277659:'파이널 걸',209010:'메크 대 미니언',391137:'갤럭틱 크루즈',55690:'킹덤 데스: 몬스터',157354:'다섯 부족'};
@@ -2096,11 +2147,11 @@ render();
 const startGame=new URLSearchParams(location.search).get('game');
 if(startGame)openDetail(startGame);
 </script>
-<!-- SHSH_BUILD:20261225-0848 (수정할 때마다 이 버전을 올려주세요) -->
+<!-- SHSH_BUILD:20261225-2125 (수정할 때마다 이 버전을 올려주세요) -->
 <script>
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
-  var cur='20261225-0848';
+  var cur='20261225-2125';
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():''})
     .then(function(t){
